@@ -2304,6 +2304,42 @@ code {
     display: none;
 }
 
+.row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+.row-split {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    margin: 0 auto;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted-light);
+    transition: background 0.13s ease, color 0.13s ease;
+}
+
+.row-split[hidden] {
+    display: none;
+}
+
+.row-split svg {
+    width: 15px;
+    height: 15px;
+}
+
+.row-split:hover,
+.row-split:focus-visible {
+    background: var(--brand-soft);
+    color: var(--brand);
+    outline: none;
+}
+
 .row-remove {
     display: grid;
     place-items: center;
@@ -2660,6 +2696,25 @@ code {
     min-height: 260px;
 }
 
+.tx-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px 14px;
+    border-top: 1px solid var(--line);
+}
+
+.tx-page-status {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.tx-page-actions {
+    display: flex;
+    gap: 8px;
+}
+
 .tx-sort {
     display: inline-flex;
     align-items: center;
@@ -2694,6 +2749,11 @@ code {
     height: 16px;
     accent-color: var(--brand);
     cursor: pointer;
+}
+
+.tx-table .col-edit {
+    width: 70px;
+    text-align: center;
 }
 
 .tx-table .col-action {
@@ -3471,6 +3531,29 @@ code {
     display: grid;
     gap: 14px;
     padding: 20px 22px 22px;
+}
+
+.tx-edit-part {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tx-edit-part + .tx-edit-part {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.tx-edit-part legend {
+    padding: 0;
+    color: var(--brand);
+}
+
+.tx-edit-part .btn {
+    justify-self: start;
 }
 
 .modal-actions {

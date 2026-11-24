@@ -7,7 +7,7 @@ cd /d "%~dp0"
 echo Updating RaccoonBank...
 echo.
 
-call mvn package -f "d:\Projects\lego\bricktools\pom.xml" 
+call mvn package -f "d:\Projects\raccoonbank\pom.xml" 
 set "EXIT_CODE=%ERRORLEVEL%"
 echo.
 

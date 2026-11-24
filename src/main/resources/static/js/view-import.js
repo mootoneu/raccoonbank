@@ -9,6 +9,10 @@ import {
     money, normalizeRuleText, toast
 } from './utils.js';
 
+/* Split rows are linked by a generated group id; the counter only ever grows
+   so that ids stay unique even after the file is re-imported. */
+let splitGroupSeq = 0;
+
 function resetImportState() {
     state.importFileName = '';
     state.importOriginalCount = 0;
@@ -194,11 +198,21 @@ function renderImportRows(transactions) {
                 + ' aria-label="Bill identifier, row ' + (index + 1) + '"'
                 + ' value="' + esc(billId) + '" placeholder="Ref."></td>'
             + '<td class="status-cell" aria-live="polite"></td>'
-            + '<td><button type="button" class="row-remove" title="Remove this row"'
+            + '<td><div class="row-actions">'
+                + '<button type="button" class="row-split" title="Split this line into two"'
+                + ' aria-label="Split, row ' + (index + 1) + '"'
+                + (billId ? '' : ' hidden') + '>'
+                + '<svg viewBox="0 0 24 24" aria-hidden="true">'
+                + '<path d="M3 12h5m0 0 5-5m-5 5 5 5M13 7h7M13 17h7"'
+                + ' fill="none" stroke="currentColor" stroke-width="1.9"'
+                + ' stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                + '</button>'
+                + '<button type="button" class="row-remove" title="Remove this row"'
                 + ' aria-label="Remove row ' + (index + 1) + '">'
                 + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"'
                 + ' fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
-                + '</button></td>'
+                + '</button>'
+                + '</div></td>'
             + '</tr>';
     }).join('');
 
@@ -218,6 +232,97 @@ function paintCategorySelect(select) {
         row.classList.toggle('is-uncategorized',
             Number(select.value) === Number(CATEGORY_NONE.id));
     }
+}
+
+/* --------------------------------------------------------------------------
+   Splitting a billed draft into several lines
+   -------------------------------------------------------------------------- */
+
+function nextSplitGroupId() {
+    splitGroupSeq += 1;
+    return 'split-' + splitGroupSeq;
+}
+
+/** Show the Split button only while the line carries a bill identifier. */
+function syncSplitButton(input) {
+    $(input).closest('tr').find('.row-split')
+        .prop('hidden', !String(input.value || '').trim());
+}
+
+/**
+ * Duplicate the source row directly below it. The copy inherits every field
+ * that identifies the bill, starts at zero and has no description. Both amount
+ * inputs remember the original total and stay linked to each other.
+ */
+function splitRow(button) {
+    const $row = $(button).closest('tr');
+    const $amount = $row.find('.amount-input');
+    const rawAmount = String($amount.val() || '').trim();
+    const currentAmount = Number(rawAmount);
+    if (rawAmount === '' || !Number.isFinite(currentAmount)) {
+        toast('Enter an amount before splitting this line.', 'error');
+        $amount.trigger('focus');
+        return;
+    }
+
+    const groupId = $amount.attr('data-split-group') || nextSplitGroupId();
+    const total = $amount.attr('data-totalamount') || rawAmount;
+
+    const $copy = $row.clone(false);
+    $copy.find('.amount-input').val('0');
+    $copy.find('.description-input').val('');
+    $copy.find('.status-cell').removeClass('is-marked').empty();
+    $copy.removeClass('is-duplicate');
+    $copy.find('.is-invalid').removeClass('is-invalid');
+
+    $amount.add($copy.find('.amount-input'))
+        .attr('data-split-group', groupId)
+        .attr('data-totalamount', total);
+
+    $row.after($copy);
+    paintCategorySelect($copy.find('.category-select')[0]);
+    renumberRows();
+    updateImportSummary();
+}
+
+/**
+ * Keep the sum of every amount in a split group equal to data-totalamount.
+ * With two lines this means editing one updates the other; with more lines
+ * the first line of the group absorbs the remainder (or the last one when the
+ * first line itself is edited).
+ */
+function syncSplitAmounts(input) {
+    const $input = $(input);
+    const groupId = $input.attr('data-split-group');
+    if (!groupId) {
+        return;
+    }
+    const $amounts = $('#import-tbody .amount-input[data-split-group="' + groupId + '"]');
+    if ($amounts.length < 2) {
+        return;
+    }
+    const total = Number($input.attr('data-totalamount'));
+    if (!Number.isFinite(total)) {
+        return;
+    }
+
+    const amountOf = element => {
+        const raw = String(element.value || '').trim();
+        if (raw === '') {
+            return 0;
+        }
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : 0;
+    };
+
+    let sum = 0;
+    $amounts.each(function () {
+        sum += amountOf(this);
+    });
+
+    const $target = input === $amounts[0] ? $amounts.last() : $amounts.first();
+    const next = Math.round((amountOf($target[0]) + total - sum) * 100) / 100;
+    $target.val(next.toFixed(2)).removeClass('is-invalid');
 }
 
 /**
@@ -565,10 +670,19 @@ export function initImportView(options) {
         })
         .on('input', '.cell-input', function () {
             this.classList.remove('is-invalid');
+            if (this.classList.contains('bill-input')) {
+                syncSplitButton(this);
+            }
+            if (this.classList.contains('amount-input')) {
+                syncSplitAmounts(this);
+            }
             updateImportSummary();
         })
         .on('click', '.row-default', function () {
             rememberDefaultCategory(this);
+        })
+        .on('click', '.row-split', function () {
+            splitRow(this);
         })
         .on('click', '.row-remove', function () {
             $(this).closest('tr').remove();

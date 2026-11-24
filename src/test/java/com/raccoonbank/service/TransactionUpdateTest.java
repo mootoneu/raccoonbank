@@ -75,6 +75,36 @@ class TransactionUpdateTest {
     }
 
     @Test
+    void updatesTheTitleAndAmount() {
+        Transaction updated = service.updateTransaction(
+                1, 10, "  Refund  ", "note", "REF-9", new BigDecimal("-8.00"), null);
+
+        assertEquals(new Transaction(1, 10, "CARD", new BigDecimal("-8.00"),
+                LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 4),
+                "Refund", "note", "REF-9"), updated);
+        assertEquals(updated, transactionRepository.findAll().stream()
+                .filter(transaction -> transaction.id() == 1).findFirst().orElseThrow());
+    }
+
+    @Test
+    void splitsATransactionIntoTwoRows() {
+        Transaction updated = service.updateTransaction(
+                1, 10, "First part", "note", "B1", new BigDecimal("-5.00"),
+                new TransactionService.SplitValues("Second part", "  split note  ", "B2",
+                        new BigDecimal("-7.50")));
+
+        assertEquals(new Transaction(1, 10, "CARD", new BigDecimal("-5.00"),
+                LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 4),
+                "First part", "note", "B1"), updated);
+        List<Transaction> rows = transactionRepository.findAll();
+        assertEquals(3, rows.size());
+        assertEquals(new Transaction(3, 10, "CARD", new BigDecimal("-7.50"),
+                LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 4),
+                "Second part", "split note", "B2"), rows.stream()
+                .filter(transaction -> transaction.id() == 3).findFirst().orElseThrow());
+    }
+
+    @Test
     void setsTheCategoryOfSeveralTransactionsAtOnce() {
         int updated = service.updateCategory(List.of(1L, 2L), 20);
 

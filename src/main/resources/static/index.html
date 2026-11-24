@@ -517,7 +517,7 @@
                     <thead>
                     <tr>
                         <th scope="col" class="col-select">
-                            <input type="checkbox" id="tx-select-all-header" aria-label="Select all visible transactions">
+                            <input type="checkbox" id="tx-select-all-header" aria-label="Select all transactions on this page">
                         </th>
                         <th scope="col" data-sort="date">
                             <button type="button" class="tx-sort">Bank date <span class="tx-sort-mark" aria-hidden="true"></span></button>
@@ -537,11 +537,19 @@
                         <th scope="col" data-sort="amount" class="align-right">
                             <button type="button" class="tx-sort">Amount <span class="tx-sort-mark" aria-hidden="true"></span></button>
                         </th>
+                        <th scope="col" class="col-edit">Edit</th>
                         <th scope="col" class="col-action"><span class="visually-hidden">Actions</span></th>
                     </tr>
                     </thead>
                     <tbody id="tx-body"></tbody>
                 </table>
+            </div>
+            <div class="tx-pagination" id="tx-pagination" hidden>
+                <span class="tx-page-status" id="tx-page-status" aria-live="polite"></span>
+                <div class="tx-page-actions" role="group" aria-label="Transaction pages">
+                    <button type="button" class="btn btn-ghost btn-sm" id="tx-page-prev">Previous</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="tx-page-next">Next</button>
+                </div>
             </div>
             <p class="tx-empty" id="tx-empty" hidden>No transaction matches these filters.</p>
         </section>
@@ -905,6 +913,73 @@
                 <span class="modal-spacer"></span>
                 <button type="button" class="btn btn-ghost btn-sm" id="planned-cancel-btn">Cancel</button>
                 <button type="submit" class="btn btn-primary btn-sm" id="planned-save-btn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="transaction-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="transaction-modal-title"
+        aria-describedby="transaction-modal-sub">
+        <div class="modal-head">
+            <div>
+                <h2 id="transaction-modal-title">Edit transaction</h2>
+                <p class="modal-sub" id="transaction-modal-sub">Change the details of this transaction or split it into two.</p>
+            </div>
+            <button type="button" class="icon-btn" id="transaction-modal-close" aria-label="Close dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"
+                    fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <form id="transaction-form" class="modal-body">
+            <fieldset class="tx-edit-part">
+                <legend class="field-label">Transaction</legend>
+                <label class="field">
+                    <span class="field-label">Title</span>
+                    <input type="text" name="title" id="tx-edit-title" class="text-input" maxlength="200"
+                        autocomplete="off" required>
+                </label>
+                <label class="field">
+                    <span class="field-label">Description</span>
+                    <input type="text" name="description" id="tx-edit-description" class="text-input"
+                        maxlength="200" autocomplete="off">
+                </label>
+                <label class="field">
+                    <span class="field-label">Reference</span>
+                    <input type="text" name="billId" id="tx-edit-bill" class="text-input"
+                        maxlength="60" autocomplete="off">
+                </label>
+                <label class="field">
+                    <span class="field-label">Amount</span>
+                    <input type="number" name="amount" id="tx-edit-amount" class="text-input"
+                        step="0.01" inputmode="decimal" required>
+                </label>
+            </fieldset>
+            <fieldset class="tx-edit-part" id="tx-split-part" hidden>
+                <legend class="field-label">Split part</legend>
+                <label class="field">
+                    <span class="field-label">Title</span>
+                    <input type="text" id="tx-split-title" class="text-input" maxlength="200" autocomplete="off">
+                </label>
+                <label class="field">
+                    <span class="field-label">Description</span>
+                    <input type="text" id="tx-split-description" class="text-input" maxlength="200" autocomplete="off">
+                </label>
+                <label class="field">
+                    <span class="field-label">Reference</span>
+                    <input type="text" id="tx-split-bill" class="text-input" maxlength="60" autocomplete="off">
+                </label>
+                <label class="field">
+                    <span class="field-label">Amount</span>
+                    <input type="number" id="tx-split-amount" class="text-input" step="0.01" inputmode="decimal">
+                </label>
+                <button type="button" class="btn btn-ghost btn-sm" id="tx-edit-remove-split">Remove split</button>
+            </fieldset>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="tx-split-btn">Split transaction</button>
+                <span class="modal-spacer"></span>
+                <button type="button" class="btn btn-ghost btn-sm" id="tx-edit-cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="tx-edit-save">Save changes</button>
             </div>
         </form>
     </div>

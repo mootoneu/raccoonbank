@@ -152,6 +152,85 @@ public class TransactionService {
     }
 
     /**
+     * Values for the second transaction created when a saved transaction is
+     * split. Its category, payment type and dates are copied from the original.
+     */
+    public record SplitValues(String title, String description, String billId, BigDecimal amount) {
+    }
+
+    /**
+     * Updates the editable fields of a saved transaction and, when {@code split}
+     * is given, appends a second transaction copied from the original. A null
+     * editable field leaves the stored value unchanged.
+     */
+    public synchronized Transaction updateTransaction(
+            long id, long categoryId, String title, String description, String billId,
+            BigDecimal amount, SplitValues split) {
+        if (categoryId < 0) {
+            throw new IllegalArgumentException("Category is invalid.");
+        }
+        if (categoryId != 0 && categoryRepository.findAll().stream()
+                .noneMatch(category -> category.id() == categoryId)) {
+            throw new IllegalArgumentException("Unknown category (id " + categoryId + ").");
+        }
+        Transaction existing = transactionRepository.findAll().stream()
+                .filter(transaction -> transaction.id() == id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown transaction (id " + id + ")."));
+
+        String newTitle = title == null ? existing.title() : title.trim();
+        if (newTitle == null || newTitle.isEmpty()) {
+            throw new IllegalArgumentException("Title is required.");
+        }
+        BigDecimal newAmount = amount == null ? existing.amount() : amount;
+        if (newAmount == null) {
+            throw new IllegalArgumentException("Amount is required.");
+        }
+        String text = description == null ? existing.description() : trimToEmpty(description);
+        String reference = billId == null ? existing.billId() : trimToEmpty(billId);
+
+        if (split != null) {
+            String splitTitle = split.title() == null ? "" : split.title().trim();
+            if (splitTitle.isEmpty()) {
+                throw new IllegalArgumentException("Split title is required.");
+            }
+            if (split.amount() == null) {
+                throw new IllegalArgumentException("Split amount is required.");
+            }
+            long nextId = transactionRepository.findAll().stream()
+                    .mapToLong(Transaction::id)
+                    .max()
+                    .orElse(0L) + 1;
+            transactionRepository.appendAll(List.of(new Transaction(
+                    nextId,
+                    existing.categoryId(),
+                    existing.paymentType(),
+                    split.amount(),
+                    existing.bankDate(),
+                    existing.realDate(),
+                    splitTitle,
+                    trimToEmpty(split.description()),
+                    trimToEmpty(split.billId()))));
+        }
+
+        transactionRepository.updateRow("Id", id, Map.of(
+                "Title", newTitle,
+                "Description", text,
+                "Bill_Id", reference,
+                "Amount", newAmount.toPlainString()));
+        return new Transaction(
+                existing.id(),
+                categoryId,
+                existing.paymentType(),
+                newAmount,
+                existing.bankDate(),
+                existing.realDate(),
+                newTitle,
+                text,
+                reference);
+    }
+
+    /**
      * Sets the category of several saved transactions at once. Every identifier
      * must exist; nothing is written otherwise.
      *

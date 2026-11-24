@@ -1134,7 +1134,8 @@ function saveSpendingFilters() {
         month: state.spendingMonth,
         year: state.spendingYear,
         categories: Array.from(state.spendingCategories),
-        grouped: state.spendingGrouped
+        grouped: state.spendingGrouped,
+        earningsHidden: state.spendingEarningsHidden
     });
 }
 
@@ -1161,6 +1162,9 @@ function restoreSpendingFilters() {
     if (typeof stored.grouped === 'boolean') {
         state.spendingGrouped = stored.grouped;
         $('#spending-group-mode').prop('checked', state.spendingGrouped);
+    }
+    if (typeof stored.earningsHidden === 'boolean') {
+        state.spendingEarningsHidden = stored.earningsHidden;
     }
 }
 

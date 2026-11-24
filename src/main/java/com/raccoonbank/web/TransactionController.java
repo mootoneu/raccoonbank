@@ -1,5 +1,6 @@
 package com.raccoonbank.web;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ import com.raccoonbank.domain.TransactionDraft;
 import com.raccoonbank.service.OfxImportResult;
 import com.raccoonbank.service.OfxImportService;
 import com.raccoonbank.service.TransactionService;
+import com.raccoonbank.service.TransactionService.SplitValues;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -52,8 +54,12 @@ public class TransactionController {
     public Transaction update(
             @PathVariable("id") long id,
             @RequestBody UpdateTransactionRequest request) {
+        SplitValues split = request.split() == null ? null : new SplitValues(
+                request.split().title(), request.split().description(),
+                request.split().billId(), request.split().amount());
         return transactionService.updateTransaction(
-                id, request.categoryId(), request.description(), request.billId());
+                id, request.categoryId(), request.title(), request.description(),
+                request.billId(), request.amount(), split);
     }
 
     @PutMapping("/category")
@@ -71,8 +77,18 @@ public class TransactionController {
     }
 
     /**
-     * A {@code null} billId leaves the reference unchanged.
+     * A {@code null} editable field leaves its stored value unchanged. A
+     * {@code null} split performs a plain update.
      */
-    public record UpdateTransactionRequest(long categoryId, String description, String billId) {
+    public record UpdateTransactionRequest(
+            long categoryId,
+            String title,
+            String description,
+            String billId,
+            BigDecimal amount,
+            SplitRequest split) {
+    }
+
+    public record SplitRequest(String title, String description, String billId, BigDecimal amount) {
     }
 }
