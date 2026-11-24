@@ -87,6 +87,16 @@ class TransactionUpdateTest {
     }
 
     @Test
+    void changesTheCategoryThroughTheProductionUpdatePath() {
+        Transaction updated = service.updateTransaction(
+                1, 20, "GROCERIES", "note", "B1", new BigDecimal("-12.50"), null);
+
+        assertEquals(20L, updated.categoryId());
+        assertEquals(20L, transactionRepository.findAll().stream()
+                .filter(transaction -> transaction.id() == 1).findFirst().orElseThrow().categoryId());
+    }
+
+    @Test
     void splitsATransactionIntoTwoRows() {
         Transaction updated = service.updateTransaction(
                 1, 10, "First part", "note", "B1", new BigDecimal("-5.00"),

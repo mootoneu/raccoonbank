@@ -214,6 +214,7 @@ public class TransactionService {
         }
 
         transactionRepository.updateRow("Id", id, Map.of(
+                "Category_Id", Long.toString(categoryId),
                 "Title", newTitle,
                 "Description", text,
                 "Bill_Id", reference,
