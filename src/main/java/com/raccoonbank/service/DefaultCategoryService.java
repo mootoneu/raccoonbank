@@ -3,11 +3,10 @@ package com.raccoonbank.service;
 import java.util.Comparator;
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.raccoonbank.domain.Category;
+import com.raccoonbank.exception.ConflictException;
 import com.raccoonbank.domain.DefaultCategory;
 import com.raccoonbank.repository.CategoryRepository;
 import com.raccoonbank.repository.DefaultCategoryRepository;
@@ -65,7 +64,7 @@ public class DefaultCategoryService {
                 .map(rule -> normalize(rule.pattern()))
                 .anyMatch(normalized::equalsIgnoreCase);
         if (duplicate) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ConflictException(
                     "A default category already exists for \"" + normalized + "\".");
         }
 

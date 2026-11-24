@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.raccoonbank.domain.Category;
 import com.raccoonbank.domain.DefaultCategory;
 import com.raccoonbank.domain.TransactionDraft;
+import com.raccoonbank.exception.ImportException;
 import com.raccoonbank.ofx.OfxParseResult;
 import com.raccoonbank.ofx.OfxParser;
 import com.raccoonbank.ofx.OfxStatement;
@@ -52,7 +53,7 @@ public class OfxImportService {
         try {
             content = file.getBytes();
         } catch (IOException ex) {
-            throw new IllegalStateException("Could not read the uploaded OFX file.", ex);
+            throw new ImportException("Could not read the uploaded OFX file.", ex);
         }
 
         Map<Long, Category> categories = categoryRepository.findAll().stream()

@@ -9,12 +9,10 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
 import com.raccoonbank.config.RaccoonbankProperties;
 import com.raccoonbank.domain.Category;
 import com.raccoonbank.domain.DefaultCategory;
+import com.raccoonbank.exception.ConflictException;
 import com.raccoonbank.repository.CategoryRepository;
 import com.raccoonbank.repository.DefaultCategoryRepository;
 
@@ -73,9 +71,9 @@ class DefaultCategoryServiceTest {
 
     @Test
     void rejectsADuplicateTitleIgnoringCaseAndSpaces() {
-        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+        ConflictException error = assertThrows(ConflictException.class,
                 () -> service.create(50, " carrefour ", ""));
 
-        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        assertEquals("A default category already exists for \"carrefour\".", error.getMessage());
     }
 }

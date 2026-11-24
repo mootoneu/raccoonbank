@@ -430,6 +430,12 @@ spring.web.resources.cache.cachecontrol.no-cache=true
 Point `raccoonbank.data-directory` at any absolute or relative path to use a different ledger
 location. The cache setting makes browsers revalidate the ES modules after an update.
 
+Errors from the domain use one exception hierarchy and are mapped to `ProblemDetail` responses in
+`ApiExceptionHandler`: validation errors are `400`, conflicts `409`, missing records `404`, and
+import failures `500` with the title *Import failed*. The upload limit in the error message comes
+from `spring.servlet.multipart.max-file-size`; if you change it, update `MAX_FILE_SIZE` in
+`static/js/utils.js` to match.
+
 ## Frontend
 
 The UI is split into native ES modules under `src/main/resources/static/js/`; there is no build

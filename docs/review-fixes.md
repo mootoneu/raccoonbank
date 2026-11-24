@@ -112,3 +112,13 @@ every named ES-module import resolves to an actual export.
 The repository no longer rewrites `0` to an empty string. The old integer sentinel is converted
 once by `LegacyTransactionsMigrator` when a legacy ledger is migrated, after which `0` is valid
 free-form text. Added tests for both behaviours and clarified the README.
+
+## F-12 — Error handling was inconsistent across layers (Medium)
+
+Introduced a small domain exception hierarchy (`ValidationException`, `NotFoundException`,
+`ConflictException`, `ImportException`) and a single `ProblemDetail` mapping in
+`ApiExceptionHandler`; the misleading blanket `IllegalStateException` → "Import failed" handler is
+gone. `DefaultCategoryService` now throws `ConflictException` instead of a Spring
+`ResponseStatusException`, and `OfxImportService` throws `ImportException`. The upload error reads
+the limit from `spring.servlet.multipart.max-file-size` instead of hard-coding "10 MB". Added
+`ApiExceptionHandlerTest` and documented the mapping.
