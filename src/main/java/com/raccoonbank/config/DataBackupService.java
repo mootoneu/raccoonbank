@@ -27,9 +27,6 @@ public class DataBackupService {
     static final String BACKUP_DIRECTORY = "backup";
 
     private static final Logger log = LoggerFactory.getLogger(DataBackupService.class);
-    private static final List<String> DATA_FILES = List.of(
-            "transactions.csv", "categories.csv", "defaultcategories.csv", "reccuringcosts.csv",
-            "planned_spending.csv");
     private static final DateTimeFormatter SNAPSHOT_STAMP =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
     private static final Pattern SNAPSHOT_NAME =
@@ -47,18 +44,19 @@ public class DataBackupService {
      * @return the snapshot directory, or empty when no data file exists yet
      */
     public Optional<Path> backupOnStartup() throws IOException {
-        return backup(properties.dataPath());
+        return backupBeforeChange();
     }
 
     /**
      * Takes a snapshot of the data directory before a bulk rewrite of the files.
+     * Startup uses the same operation; there is only one implementation.
      */
     public Optional<Path> backupBeforeChange() throws IOException {
         return backup(properties.dataPath());
     }
 
     Optional<Path> backup(Path dataDirectory) throws IOException {
-        List<String> existing = DATA_FILES.stream()
+        List<String> existing = DataFiles.NAMES.stream()
                 .filter(fileName -> Files.isRegularFile(dataDirectory.resolve(fileName)))
                 .toList();
         if (existing.isEmpty()) {

@@ -138,3 +138,13 @@ All `TransactionUpdateTest` cases now call the 7-argument production method. Add
 edits every editable field (including the category) through `PUT /api/transactions/{id}`, and
 reloads it to confirm persistence. It uses its own data directory so it cannot disturb the
 counting assertions in the main integration test.
+
+## F-15 — Dead code and duplicated sources of truth (Low)
+
+Removed `CategoryService.findById()` and the test-only 3-/4-argument `updateTransaction`
+overloads; tests and production now use the same method. The five-file list lives once in
+`config.DataFiles`, the startup and pre-change snapshots share one `DataBackupService` method, and
+the default category colour is `Category.DEFAULT_COLOR` on the Java side and
+`DEFAULT_CATEGORY_COLOR` in `utils.js` on the frontend. Added `util.Text.collapseSpaces` and the
+matching `utils.js` `collapseSpaces()` and replaced the five Java and four JS copies of the
+whitespace rule. Cleaned up the fully qualified names in `OfxImportService`.

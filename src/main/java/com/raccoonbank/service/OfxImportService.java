@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -21,6 +22,7 @@ import com.raccoonbank.ofx.OfxParser;
 import com.raccoonbank.ofx.OfxStatement;
 import com.raccoonbank.repository.CategoryRepository;
 import com.raccoonbank.repository.DefaultCategoryRepository;
+import com.raccoonbank.util.Text;
 
 /**
  * Converts the statements of an OFX file into editable transaction drafts. The
@@ -57,7 +59,7 @@ public class OfxImportService {
         }
 
         Map<Long, Category> categories = categoryRepository.findAll().stream()
-                .collect(java.util.stream.Collectors.toMap(Category::id, category -> category, (a, b) -> a));
+                .collect(Collectors.toMap(Category::id, category -> category, (a, b) -> a));
         List<DefaultCategory> rules = defaultCategoryRepository.findAll().stream()
                 .filter(rule -> !normalize(rule.pattern()).isEmpty())
                 .filter(rule -> categories.containsKey(rule.categoryId()))
@@ -113,7 +115,7 @@ public class OfxImportService {
     }
 
     private static String normalize(String value) {
-        return value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        return Text.collapseSpaces(value);
     }
 
     /**
@@ -141,7 +143,7 @@ public class OfxImportService {
             year += 2000;
         }
         try {
-            return new TitleAndDate(title, java.time.LocalDate.of(year, month, day));
+            return new TitleAndDate(title, LocalDate.of(year, month, day));
         } catch (java.time.DateTimeException ex) {
             return new TitleAndDate(name, null);
         }

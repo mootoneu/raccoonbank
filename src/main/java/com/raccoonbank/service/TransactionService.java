@@ -115,56 +115,6 @@ public class TransactionService {
     }
 
     /**
-     * Changes the category and description of a saved transaction. Every other
-     * field is kept as stored.
-     */
-    public Transaction updateTransaction(long id, long categoryId, String description) {
-        return ledgerLock.call(() -> updateTransaction(id, categoryId, description, null));
-    }
-
-    /**
-     * Changes the category, description and reference (bill identifier) of a
-     * saved transaction. A {@code null} reference leaves it unchanged. Every other
-     * field is kept as stored.
-     */
-    public Transaction updateTransaction(
-            long id, long categoryId, String description, String billId) {
-        return ledgerLock.call(() -> updateTransactionLocked(id, categoryId, description, billId));
-    }
-
-    private Transaction updateTransactionLocked(
-            long id, long categoryId, String description, String billId) {
-        if (categoryId < 0) {
-            throw new IllegalArgumentException("Category is invalid.");
-        }
-        if (categoryId != 0 && categoryRepository.findAll().stream()
-                .noneMatch(category -> category.id() == categoryId)) {
-            throw new IllegalArgumentException("Unknown category (id " + categoryId + ").");
-        }
-        Transaction existing = transactionRepository.findAll().stream()
-                .filter(transaction -> transaction.id() == id)
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown transaction (id " + id + ")."));
-
-        String text = trimToEmpty(description);
-        String reference = billId == null ? existing.billId() : trimToEmpty(billId);
-        transactionRepository.updateRow("Id", id, Map.of(
-                "Category_Id", Long.toString(categoryId),
-                "Description", text,
-                "Bill_Id", reference));
-        return new Transaction(
-                existing.id(),
-                categoryId,
-                existing.paymentType(),
-                existing.amount(),
-                existing.bankDate(),
-                existing.realDate(),
-                existing.title(),
-                text,
-                reference);
-    }
-
-    /**
      * Values for the second transaction created when a saved transaction is
      * split. Its category, payment type and dates are copied from the original.
      */

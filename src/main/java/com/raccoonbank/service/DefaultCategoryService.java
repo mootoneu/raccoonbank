@@ -10,6 +10,7 @@ import com.raccoonbank.exception.ConflictException;
 import com.raccoonbank.domain.DefaultCategory;
 import com.raccoonbank.repository.CategoryRepository;
 import com.raccoonbank.repository.DefaultCategoryRepository;
+import com.raccoonbank.util.Text;
 
 @Service
 public class DefaultCategoryService {
@@ -75,6 +76,6 @@ public class DefaultCategoryService {
     }
 
     private static String normalize(String value) {
-        return value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        return Text.collapseSpaces(value);
     }
 }

@@ -5,9 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -19,11 +17,10 @@ import com.raccoonbank.repository.DefaultCategoryRepository;
 import com.raccoonbank.repository.PlannedSpendingRepository;
 import com.raccoonbank.repository.ReccuringCostsRepository;
 import com.raccoonbank.repository.TransactionRepository;
+import com.raccoonbank.util.Text;
 
 @Service
 public class CategoryService {
-
-    static final String DEFAULT_COLOR = "#78909C";
 
     private static final long UNCATEGORIZED_ID = 0L;
     private static final long SUB_STEP = 10L;
@@ -59,10 +56,6 @@ public class CategoryService {
         return repository.findAll().stream()
                 .sorted(Comparator.comparing(Category::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
-    }
-
-    public Map<Long, Category> findById() {
-        return findAll().stream().collect(Collectors.toMap(Category::id, Function.identity(), (a, b) -> a));
     }
 
     /**
@@ -236,7 +229,7 @@ public class CategoryService {
     }
 
     private static String normalizeName(String value) {
-        String name = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        String name = Text.collapseSpaces(value);
         if (name.isEmpty()) {
             throw new IllegalArgumentException("A category name is required.");
         }
@@ -244,7 +237,7 @@ public class CategoryService {
     }
 
     private static String normalizeColor(String value) {
-        String color = value == null || value.isBlank() ? DEFAULT_COLOR : value.trim();
+        String color = value == null || value.isBlank() ? Category.DEFAULT_COLOR : value.trim();
         if (!HEX_COLOR.matcher(color).matches()) {
             throw new IllegalArgumentException("The color must be a hex value such as #1A2B3C.");
         }

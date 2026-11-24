@@ -26,7 +26,7 @@ public class CategoryRepository extends AbstractCsvRepository<Category> {
                 requiredLong(row, 2, "SubId"),
                 requiredText(row, 3, "GroupName"),
                 requiredText(row, 4, "Name"),
-                text(row, 5).isBlank() ? "#78909C" : text(row, 5));
+                text(row, 5).isBlank() ? Category.DEFAULT_COLOR : text(row, 5));
     }
 
     @Override

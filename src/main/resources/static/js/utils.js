@@ -15,6 +15,8 @@ const INK_RGB = Object.freeze({ r: 21, g: 38, b: 33 });
 const MIN_CONTRAST = 4.5;
 const categoryPaletteCache = new Map();
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
+/** Matches com.raccoonbank.domain.Category.DEFAULT_COLOR. */
+export const DEFAULT_CATEGORY_COLOR = '#78909C';
 export const STORAGE_KEYS = Object.freeze({
     spendingFilters: 'raccoonbank.spending.filters',
     transactionFilters: 'raccoonbank.transactions.filters',
@@ -275,13 +277,22 @@ export function keepSelection($select, value) {
 }
 
 /* --------------------------------------------------------------------------
+   Shared whitespace rule
+   -------------------------------------------------------------------------- */
+
+/** Trims the ends and collapses inner whitespace runs to one space. */
+export function collapseSpaces(value) {
+    return String(value === null || value === undefined ? '' : value)
+        .trim()
+        .replace(/\s+/g, ' ');
+}
+
+/* --------------------------------------------------------------------------
    Recurring costs
    -------------------------------------------------------------------------- */
 
 export function normalizeReccuringTitle(value) {
-    return String(value === null || value === undefined ? '' : value)
-        .trim()
-        .replace(/\s+/g, ' ');
+    return collapseSpaces(value);
 }
 
 /** A recurring entry is a cost when its expected amount is negative. */
@@ -313,7 +324,7 @@ export function reccuringSpent(title) {
    -------------------------------------------------------------------------- */
 
 export function normalizeRuleText(value) {
-    return String(value || '').trim().replace(/\s+/g, ' ');
+    return collapseSpaces(value);
 }
 
 /**
@@ -329,7 +340,7 @@ export function importRowKey(amount, bankDate, title) {
     }
     const cents = Math.round(Number(amount) * 100);
     const day = String(bankDate || '').trim();
-    const label = String(title || '').trim().replace(/\s+/g, ' ');
+    const label = collapseSpaces(title);
     if (!Number.isFinite(cents) || !day || !label) {
         return null;
     }

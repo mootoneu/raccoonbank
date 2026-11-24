@@ -4,7 +4,9 @@
    ========================================================================== */
 
 import { state, CATEGORY_NONE, adminGroups } from './state.js';
-import { errorDetail, keepSelection, toast } from './utils.js';
+import {
+    collapseSpaces, DEFAULT_CATEGORY_COLOR, errorDetail, keepSelection, toast
+} from './utils.js';
 
 /* --------------------------------------------------------------------------
    Rendering
@@ -192,7 +194,7 @@ async function submitNewCategory(event) {
     event.preventDefault();
     const $name = $('#admin-add-name');
     const $submit = $('#admin-add-submit');
-    const name = String($name.val() || '').trim().replace(/\s+/g, ' ');
+    const name = collapseSpaces($name.val());
     const existing = $('input[name="admin-add-placement"]:checked').val() === 'existing';
 
     if (!name) {
@@ -286,6 +288,8 @@ let onLedgerChanged = async () => {};
 export function initAdminView(options) {
     onLedgerChanged = (options && options.onLedgerChanged) || onLedgerChanged;
 
+    $('#admin-add-color').val(DEFAULT_CATEGORY_COLOR);
+    renderAdminColor();
     $('#admin-add-form').on('submit', submitNewCategory);
     $('#admin-id-form').on('submit', submitCategoryId);
     $('input[name="admin-add-placement"]').on('change', renderAdminPlacement);

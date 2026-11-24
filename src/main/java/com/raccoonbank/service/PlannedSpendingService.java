@@ -14,6 +14,7 @@ import com.raccoonbank.domain.Category;
 import com.raccoonbank.domain.PlannedSpending;
 import com.raccoonbank.repository.CategoryRepository;
 import com.raccoonbank.repository.PlannedSpendingRepository;
+import com.raccoonbank.util.Text;
 
 /**
  * Keeps the planned spending list in due-date order. Rows are identified by a
@@ -171,7 +172,7 @@ public class PlannedSpendingService {
     }
 
     private static String normalizeTitle(String value) {
-        String title = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        String title = Text.collapseSpaces(value);
         if (title.isEmpty()) {
             throw new IllegalArgumentException("A title is required.");
         }

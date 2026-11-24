@@ -8,7 +8,7 @@
 
 import { state, getCategory, refreshPlannedSpending } from './state.js';
 import {
-    STORAGE_KEYS, categoryPalette, errorDetail, esc, formatDate, money, monthKey,
+    STORAGE_KEYS, categoryPalette, collapseSpaces, errorDetail, esc, formatDate, money, monthKey,
     parseIsoDate, readStoredState, storeState, toast, toNumber
 } from './utils.js';
 import { evaluateArithmeticExpression } from './expression.js';
@@ -111,7 +111,7 @@ function evaluatePlannedAmount() {
 
 function plannedFormValues() {
     const dueDate = String($('#planned-due-date').val() || '').trim();
-    const title = String($('#planned-title').val() || '').trim().replace(/\s+/g, ' ');
+    const title = collapseSpaces($('#planned-title').val());
     const amountText = String($('#planned-amount').val() || '').trim();
     const categoryId = String($('#planned-category').val() || '').trim();
     return {

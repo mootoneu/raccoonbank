@@ -22,4 +22,7 @@ public record Category(
         String groupName,
         String name,
         String color) {
+
+    /** Neutral color used when a category has none. */
+    public static final String DEFAULT_COLOR = "#78909C";
 }

@@ -22,11 +22,6 @@ import org.springframework.stereotype.Component;
 public class DataInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
-    private static final String[] FILES = {
-            "transactions.csv", "categories.csv", "defaultcategories.csv", "reccuringcosts.csv",
-            "planned_spending.csv"
-    };
-
     private final RaccoonbankProperties properties;
     private final DataBackupService backupService;
     private final LegacyTransactionsMigrator legacyMigrator;
@@ -64,7 +59,7 @@ public class DataInitializer implements ApplicationRunner {
         plannedSpendingSpentMigrator.migrate(directory);
         reccuringCostsIdMigrator.migrate(directory);
 
-        for (String fileName : FILES) {
+        for (String fileName : DataFiles.NAMES) {
             Path target = directory.resolve(fileName);
             if (Files.exists(target)) {
                 continue;
