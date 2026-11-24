@@ -211,7 +211,7 @@
 
         <footer class="page-footer">
             <span>RaccoonBank</span>
-            <span class="footer-dot">Â·</span>
+            <span class="footer-dot">·</span>
             <span>Your ledger stays a plain text file.</span>
         </footer>
     </section>
@@ -261,6 +261,11 @@
                 <p class="period-stat-label">To spend</p>
                 <p class="period-stat-value" id="spending-to-spend">—</p>
                 <p class="period-stat-sub" id="spending-to-spend-sub">Remaining · this month</p>
+            </article>
+            <article class="period-stat">
+                <p class="period-stat-label">Planned spent</p>
+                <p class="period-stat-value" id="spending-planned-spent">—</p>
+                <p class="period-stat-sub" id="spending-planned-spent-sub">No planned items marked as spent</p>
             </article>
         </div>
 
@@ -788,7 +793,7 @@
         <div id="import-loading" class="loading-card" hidden>
             <span class="spinner" aria-hidden="true"></span>
             <div>
-                <strong>Reading your OFX fileâ€¦</strong>
+                <strong>Reading your OFX file</strong>
                 <p id="import-loading-file">The statements are being converted into transactions.</p>
             </div>
         </div>
@@ -889,6 +894,11 @@
             <label class="field">
                 <span class="field-label">Category</span>
                 <select name="categoryId" id="planned-category" class="text-input"></select>
+            </label>
+            <label class="group-toggle planned-spent-toggle" for="planned-is-spent"
+                title="Mark this planned spending as already spent">
+                <input type="checkbox" name="isSpent" id="planned-is-spent">
+                <span>Already spent</span>
             </label>
             <div class="modal-actions">
                 <button type="button" class="btn btn-ghost btn-sm planned-delete" id="planned-delete-btn">Delete</button>

@@ -468,6 +468,8 @@ function renderSpendingStats(model) {
     const totalGains =  d3.sum(state.reccuringCosts.filter(isReccuringGain), cost => toNumber(cost.amount));
     const toSpend =  totalGains - model.total + remainingRecurring;
     const monthLabel = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const spentPlanned = state.plannedSpending.filter(item => item.isSpent === true);
+    const plannedSpent = d3.sum(spentPlanned, item => toNumber(item.amount));
 
     $('#spending-total').text(money.format(model.total));
     $('#spending-total-sub').text(model.rangeTag);
@@ -485,6 +487,10 @@ function renderSpendingStats(model) {
         .text(money.format(toSpend || 0)) 
         .toggleClass('negative', toSpend < 0);
     $('#spending-to-spend-sub').text('Expected gain of '+money.format(totalGains));
+    $('#spending-planned-spent').text(money.format(plannedSpent));
+    $('#spending-planned-spent-sub').text(spentPlanned.length
+        ? spentPlanned.length + (spentPlanned.length === 1 ? ' item marked as spent' : ' items marked as spent')
+        : 'No planned items marked as spent');
 }
 
 function renderPeriodControls(model) {
@@ -1199,7 +1205,9 @@ function renderPlannedSpending() {
         const amount = money.format(toNumber(item.amount));
         $('<button>', {
             type: 'button',
-            class: 'planned-card' + (plannedIsPastDue(item.dueDate) ? ' is-overdue' : ''),
+            class: 'planned-card'
+                + (plannedIsPastDue(item.dueDate) ? ' is-overdue' : '')
+                + (item.isSpent ? ' is-spent' : ''),
             'data-index': item.index,
             'aria-label': 'Edit ' + item.title + ', ' + amount
         }).css({
@@ -1232,7 +1240,8 @@ function rememberPlannedDraft(values) {
         title: values.title || '',
         amount: values.amount === null || values.amount === undefined
             ? '' : values.amount,
-        categoryId: values.categoryId || ''
+        categoryId: values.categoryId || '',
+        isSpent: values.isSpent === true
     });
 }
 
@@ -1361,7 +1370,8 @@ function plannedFormValues() {
         dueDate: dueDate || null,
         title: title,
         amount: amountText === '' ? null : Number(amountText),
-        categoryId: categoryId ? Number(categoryId) : null
+        categoryId: categoryId ? Number(categoryId) : null,
+        isSpent: $('#planned-is-spent').prop('checked') === true
     };
 }
 
@@ -1403,6 +1413,7 @@ function openPlannedModal(index) {
     $('#planned-due-date').val(item.dueDate || '');
     $('#planned-title').val(item.title || '');
     $('#planned-amount').val(toNumber(item.amount));
+    $('#planned-is-spent').prop('checked', item.isSpent === true);
     renderPlannedCategoryOptions(item.categoryId);
     $('#planned-delete-btn').prop('hidden', false);
     $('#planned-save-btn').text('Save changes');
@@ -1430,7 +1441,8 @@ async function addPlannedSpending() {
         title: draft.title || 'New planned spending',
         amount: draft.amount !== '' && draft.amount !== null && draft.amount !== undefined
             && Number.isFinite(amount) ? amount : 0,
-        categoryId: draft.categoryId ? Number(draft.categoryId) : null
+        categoryId: draft.categoryId ? Number(draft.categoryId) : null,
+        isSpent: draft.isSpent === true
     };
     $('#planned-add-btn').prop('disabled', true);
     try {

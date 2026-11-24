@@ -46,22 +46,22 @@ class PlannedSpendingServiceTest {
     void readsOptionalDueDateAndCategory() {
         repository.appendAll(List.of(
                 new PlannedSpending(LocalDate.of(2026, 11, 27), "Lego sets",
-                        new BigDecimal("79.97"), 490L),
-                new PlannedSpending(null, "Floki vaccin", new BigDecimal("300"), null)));
+                        new BigDecimal("79.97"), 490L, false),
+                new PlannedSpending(null, "Floki vaccin", new BigDecimal("300"), null, false)));
 
         List<Entry> all = service.findAll();
 
         assertEquals(new PlannedSpending(LocalDate.of(2026, 11, 27), "Lego sets",
-                new BigDecimal("79.97"), 490L), all.get(0).spending());
+                new BigDecimal("79.97"), 490L, false), all.get(0).spending());
         assertNull(all.get(1).spending().dueDate());
         assertNull(all.get(1).spending().categoryId());
     }
 
     @Test
     void sortsByDueDateWithUndatedItemsLast() {
-        service.create(LocalDate.of(2026, 11, 30), "TV", new BigDecimal("499.99"), 510L);
-        service.create(null, "Floki vaccin", new BigDecimal("300"), null);
-        service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L);
+        service.create(LocalDate.of(2026, 11, 30), "TV", new BigDecimal("499.99"), 510L, false);
+        service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
+        service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L, false);
 
         assertEquals(List.of("Lego sets", "TV", "Floki vaccin"),
                 service.findAll().stream().map(entry -> entry.spending().title()).toList());
@@ -72,38 +72,38 @@ class PlannedSpendingServiceTest {
     @Test
     void createsAndWritesTheExpectedCsv() throws Exception {
         Entry created = service.create(
-                LocalDate.of(2026, 11, 27), "  Lego   sets ", new BigDecimal("79.97"), 490L);
+                LocalDate.of(2026, 11, 27), "  Lego   sets ", new BigDecimal("79.97"), 490L, false);
 
         assertEquals(new PlannedSpending(LocalDate.of(2026, 11, 27), "Lego sets",
-                new BigDecimal("79.97"), 490L), created.spending());
+                new BigDecimal("79.97"), 490L, false), created.spending());
         assertEquals(0, created.index());
         assertEquals(List.of(
-                "DueDate,Title,Amount,Category_Id",
-                "2026-11-27,Lego sets,79.97,490"),
-                Files.readAllLines(tempDir.resolve("panned_spending.csv"), StandardCharsets.UTF_8));
+                "DueDate,Title,Amount,Category_Id,IsSpent",
+                "2026-11-27,Lego sets,79.97,490,false"),
+                Files.readAllLines(tempDir.resolve("planned_spending.csv"), StandardCharsets.UTF_8));
     }
 
     @Test
     void keepsOptionalColumnsBlank() throws Exception {
-        service.create(null, "Floki vaccin", new BigDecimal("300"), null);
+        service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
 
         assertEquals(List.of(
-                "DueDate,Title,Amount,Category_Id",
-                ",Floki vaccin,300,"),
-                Files.readAllLines(tempDir.resolve("panned_spending.csv"), StandardCharsets.UTF_8));
+                "DueDate,Title,Amount,Category_Id,IsSpent",
+                ",Floki vaccin,300,,false"),
+                Files.readAllLines(tempDir.resolve("planned_spending.csv"), StandardCharsets.UTF_8));
     }
 
     @Test
     void updatesTheRowAtTheGivenDisplayIndex() {
-        service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L);
-        service.create(null, "Floki vaccin", new BigDecimal("300"), null);
+        service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L, false);
+        service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
         int index = service.findAll().get(1).index();
 
         Entry updated = service.update(index, LocalDate.of(2026, 12, 1), "Floki vaccin",
-                new BigDecimal("350.50"), 510L);
+                new BigDecimal("350.50"), 510L, true);
 
         assertEquals(new PlannedSpending(LocalDate.of(2026, 12, 1), "Floki vaccin",
-                new BigDecimal("350.50"), 510L), updated.spending());
+                new BigDecimal("350.50"), 510L, true), updated.spending());
         assertEquals(0, service.findAll().get(0).index());
         assertTrue(service.findAll().stream()
                 .anyMatch(entry -> entry.spending().title().equals("Floki vaccin")
@@ -112,8 +112,8 @@ class PlannedSpendingServiceTest {
 
     @Test
     void deletesTheRowAtTheGivenDisplayIndex() {
-        service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L);
-        service.create(null, "Floki vaccin", new BigDecimal("300"), null);
+        service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L, false);
+        service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
         int index = service.findAll().get(1).index();
 
         service.delete(index);
@@ -126,16 +126,28 @@ class PlannedSpendingServiceTest {
     void rejectsUnknownIndices() {
         assertThrows(IllegalArgumentException.class, () -> service.delete(0));
         assertThrows(IllegalArgumentException.class,
-                () -> service.update(0, null, "TV", new BigDecimal("1"), null));
+                () -> service.update(0, null, "TV", new BigDecimal("1"), null, false));
     }
 
     @Test
     void validatesTitleAmountAndCategory() {
         assertThrows(IllegalArgumentException.class,
-                () -> service.create(null, "  ", new BigDecimal("1"), null));
+                () -> service.create(null, "  ", new BigDecimal("1"), null, false));
         assertThrows(IllegalArgumentException.class,
-                () -> service.create(null, "TV", null, null));
+                () -> service.create(null, "TV", null, null, false));
         assertThrows(IllegalArgumentException.class,
-                () -> service.create(null, "TV", new BigDecimal("1"), 999L));
+                () -> service.create(null, "TV", new BigDecimal("1"), 999L, false));
     }
+
+    @Test
+    void persistsTheSpentFlag() throws Exception {
+        service.create(null, "Already paid", new BigDecimal("25"), null, true);
+
+        assertTrue(service.findAll().get(0).spending().isSpent());
+        assertEquals(List.of(
+                "DueDate,Title,Amount,Category_Id,IsSpent",
+                ",Already paid,25,,true"),
+                Files.readAllLines(tempDir.resolve("planned_spending.csv"), StandardCharsets.UTF_8));
+    }
+
 }

@@ -1,6 +1,7 @@
 package com.raccoonbank;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -246,13 +247,14 @@ class RaccoonbankIntegrationTest {
 
         HttpResponse<String> create = postJson("/api/planned-spending",
                 "{\"dueDate\":\"2026-11-27\",\"title\":\"" + title
-                        + "\",\"amount\":79.97,\"categoryId\":10}");
+                        + "\",\"amount\":79.97,\"categoryId\":10,\"isSpent\":true}");
         assertEquals(201, create.statusCode(), create.body());
         JsonNode created = json(create);
         assertEquals("2026-11-27", created.get("dueDate").asText());
         assertEquals(title, created.get("title").asText());
         assertEquals(0, created.get("amount").decimalValue()
                 .compareTo(new java.math.BigDecimal("79.97")));
+        assertTrue(created.get("isSpent").asBoolean(), "the planned spending must be marked spent");
         int index = created.get("index").asInt();
 
         boolean listed = false;
@@ -264,13 +266,14 @@ class RaccoonbankIntegrationTest {
         assertTrue(listed, "the planned spending must be listed");
 
         String updateBody = "{\"dueDate\":\"2026-12-01\",\"title\":\"" + title
-                + "-RENAMED\",\"amount\":85.00,\"categoryId\":null}";
+                + "-RENAMED\",\"amount\":85.00,\"categoryId\":null,\"isSpent\":false}";
         HttpResponse<String> update = sendJson("PUT",
                 "/api/planned-spending?index=" + index, updateBody);
         assertEquals(200, update.statusCode(), update.body());
         assertEquals("2026-12-01", json(update).get("dueDate").asText());
         assertEquals(title + "-RENAMED", json(update).get("title").asText());
         assertTrue(json(update).get("categoryId").isNull());
+        assertFalse(json(update).get("isSpent").asBoolean());
 
         HttpResponse<String> delete = sendJson("DELETE",
                 "/api/planned-spending?index=" + json(update).get("index").asInt(), null);

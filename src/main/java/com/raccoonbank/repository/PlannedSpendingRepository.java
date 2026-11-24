@@ -15,10 +15,10 @@ import com.raccoonbank.domain.PlannedSpending;
 public class PlannedSpendingRepository extends AbstractCsvRepository<PlannedSpending> {
 
     private static final List<String> HEADER = List.of(
-            "DueDate", "Title", "Amount", "Category_Id");
+            "DueDate", "Title", "Amount", "Category_Id", "IsSpent");
 
     public PlannedSpendingRepository(RaccoonbankProperties properties) {
-        super(properties.dataPath(), "panned_spending.csv", HEADER);
+        super(properties.dataPath(), "planned_spending.csv", HEADER);
     }
 
     @Override
@@ -27,7 +27,8 @@ public class PlannedSpendingRepository extends AbstractCsvRepository<PlannedSpen
                 optionalDate(row, 0, "DueDate"),
                 requiredText(row, 1, "Title"),
                 requiredDecimal(row, 2, "Amount"),
-                optionalCategory(row, 3));
+                optionalCategory(row, 3),
+                optionalBoolean(row, 4));
     }
 
     @Override
@@ -36,7 +37,8 @@ public class PlannedSpendingRepository extends AbstractCsvRepository<PlannedSpen
                 value.dueDate() == null ? "" : value.dueDate().toString(),
                 value.title(),
                 value.amount() == null ? "" : value.amount().toPlainString(),
-                value.categoryId() == null ? "" : Long.toString(value.categoryId()));
+                value.categoryId() == null ? "" : Long.toString(value.categoryId()),
+                Boolean.toString(value.isSpent()));
     }
 
     private static Long optionalCategory(List<String> row, int index) {

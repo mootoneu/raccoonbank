@@ -492,6 +492,18 @@ public abstract class AbstractCsvRepository<T> {
         }
     }
 
+    /** Reads a boolean column, treating a blank value as {@code false}. */
+    protected static boolean optionalBoolean(List<String> row, int index) {
+        String value = text(row, index);
+        if (value.isBlank() || "false".equalsIgnoreCase(value)) {
+            return false;
+        }
+        if ("true".equalsIgnoreCase(value)) {
+            return true;
+        }
+        throw new CsvException("not a valid boolean: '" + value + "'");
+    }
+
     private List<List<String>> readRows() throws IOException {
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             return CsvUtils.parse(reader);

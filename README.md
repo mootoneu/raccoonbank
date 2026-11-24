@@ -70,11 +70,11 @@ is worth keeping in mind.
   costs in `reccuringcosts.csv`. The **Recurring** view compares them with the matching
   transactions saved for the current month, with totals for expected and spent amounts.
   Costs can be added, edited and deleted from the view.
-- **Planned spending** — keep one-off upcoming purchases in `panned_spending.csv`. A foldable
+- **Planned spending** — keep one-off upcoming purchases in `planned_spending.csv`. A foldable
   full-width **Planned** card between the summary cards and the histogram shows them as
   category-colored cards ordered by due date, with totals for this month and overall; cards past
-  their due date get a yellow border. Click a card to edit or delete it, or use **+** to add one;
-  the last edited values are remembered in the browser.
+  their due date get a yellow border and cards marked as spent get a green border. Click a card to
+  edit or delete it, or use **+** to add one; the last edited values are remembered in the browser.
 - **Rolling backups** — every application start copies the five CSV files into
   `data/backup/backup-yyyyMMdd-HHmmss-SSS/` and keeps the three most recent snapshots.
 - **Plain CSV storage** — the five data files can be opened in any spreadsheet program.
@@ -138,16 +138,19 @@ The summary cards at the top show the total spent, total earned and transaction 
 selected period, plus two recurring-cost cards for the current month: **Recurring costs** is the
 sum of the expected costs and **To spend** is that sum minus what has already been spent.
 Positive recurring entries (gains such as the expected monthly income) are excluded from both.
+**Planned spent** sums the amounts of all planned items marked as **Already spent**, regardless of
+the selected period.
 
 The foldable **Planned** card sits between the summary cards and the histogram and lists the
-one-off purchases stored in `panned_spending.csv`. Its header shows **Total this month** (items
+one-off purchases stored in `planned_spending.csv`. Its header shows **Total this month** (items
 whose `DueDate` falls in the current calendar month) and **Total overall** (all items). Fold it
 with the chevron button: the card collapses to a single line with just the title, the
 `Total this month` label and its amount. Each card shows the title and expected amount on a
 background using the category color (or the neutral uncategorized color when `Category_Id` is
 empty), with the due date muted underneath. Undated items come last, and cards whose due date is
-in the past have a yellow border. Click a card to open a dialog where you can change the due date,
-title, amount or category, or delete the entry. The **+** button creates a new entry immediately
+in the past have a yellow border. Cards marked as **Already spent** have a green border and a
+`spent` marker; this is currently only a visual cue. Click a card to open a dialog where you can
+change the due date, title, amount, category or spent state, or delete the entry. The **+** button creates a new entry immediately
 and opens the same dialog; the values from the last edit are saved in local storage and used as the
 starting point for the next one.
 
@@ -178,7 +181,7 @@ from `src/main/resources/seed/`:
 | `data/categories.csv` | 11 sample categories |
 | `data/defaultcategories.csv` | 29 sample title-matching rules |
 | `data/reccuringcosts.csv` | your expected recurring costs (starts empty) |
-| `data/panned_spending.csv` | your planned one-off spending (starts empty) |
+| `data/planned_spending.csv` | your planned one-off spending (starts empty) |
 
 Existing files are never overwritten, so the app can be restarted safely. Delete the `data/`
 directory to start over from the seed files.
@@ -193,7 +196,7 @@ data/backup/backup-20261026-143012-412/
   categories.csv
   defaultcategories.csv
   reccuringcosts.csv
-  panned_spending.csv
+  planned_spending.csv
 ```
 
 Only the three most recent snapshots are kept; older ones are deleted automatically. The backup
@@ -236,7 +239,7 @@ Blank ids stay blank and files already in the current format are left untouched.
 ## Build and test
 
 ```bash
-mvnw.cmd test          # 76 tests: CSV, OFX parser, import mapping, backups, migration, services, REST flow
+mvnw.cmd test          # 90 tests: CSV, OFX parser, import mapping, backups, migration, services, REST flow
 mvnw.cmd package       # executable jar in target/
 java -jar target/raccoonbank-1.0.0.jar
 ```
@@ -294,6 +297,17 @@ Day,Title,Amount,Category_Id
 `Day` is the typical day of the month (`1`–`31`), `Title` is matched against transaction titles
 and must be unique (ignoring case), `Amount` is the expected amount and `Category_Id` refers to
 `categories.csv`. Amounts can be negative like their matching expenses.
+
+### `planned_spending.csv`
+
+```csv
+DueDate,Title,Amount,Category_Id,IsSpent
+2026-11-27,Lego sets,79.97,490,false
+```
+
+`DueDate` and `Category_Id` are optional, `Title` and `Amount` are required. `IsSpent` is
+`true` or `false` (blank counts as `false`); it only affects the card's visual highlight for now.
+Files written before this column existed are upgraded automatically at startup.
 
 ## OFX mapping
 

@@ -24,7 +24,7 @@ public class DataInitializer implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
     private static final String[] FILES = {
             "transactions.csv", "categories.csv", "defaultcategories.csv", "reccuringcosts.csv",
-            "panned_spending.csv"
+            "planned_spending.csv"
     };
 
     private final RaccoonbankProperties properties;
@@ -32,18 +32,21 @@ public class DataInitializer implements ApplicationRunner {
     private final LegacyTransactionsMigrator legacyMigrator;
     private final LegacyDefaultCategoriesMigrator legacyDefaultCategoriesMigrator;
     private final LegacyCategoryGroupsMigrator legacyCategoryGroupsMigrator;
+    private final PlannedSpendingMigrator plannedSpendingSpentMigrator;
 
     public DataInitializer(
             RaccoonbankProperties properties,
             DataBackupService backupService,
             LegacyTransactionsMigrator legacyMigrator,
             LegacyDefaultCategoriesMigrator legacyDefaultCategoriesMigrator,
-            LegacyCategoryGroupsMigrator legacyCategoryGroupsMigrator) {
+            LegacyCategoryGroupsMigrator legacyCategoryGroupsMigrator,
+            PlannedSpendingMigrator plannedSpendingSpentMigrator) {
         this.properties = properties;
         this.backupService = backupService;
         this.legacyMigrator = legacyMigrator;
         this.legacyDefaultCategoriesMigrator = legacyDefaultCategoriesMigrator;
         this.legacyCategoryGroupsMigrator = legacyCategoryGroupsMigrator;
+        this.plannedSpendingSpentMigrator = plannedSpendingSpentMigrator;
     }
 
     @Override
@@ -54,6 +57,7 @@ public class DataInitializer implements ApplicationRunner {
         legacyMigrator.migrate(directory);
         legacyDefaultCategoriesMigrator.migrate(directory);
         legacyCategoryGroupsMigrator.migrate(directory);
+        plannedSpendingSpentMigrator.migrate(directory);
 
         for (String fileName : FILES) {
             Path target = directory.resolve(fileName);

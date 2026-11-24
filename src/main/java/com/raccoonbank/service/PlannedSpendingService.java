@@ -52,23 +52,25 @@ public class PlannedSpendingService {
     }
 
     public synchronized Entry create(
-            LocalDate dueDate, String title, BigDecimal amount, Long categoryId) {
-        PlannedSpending created = validate(dueDate, title, amount, categoryId);
+            LocalDate dueDate, String title, BigDecimal amount, Long categoryId, boolean isSpent) {
+        PlannedSpending created = validate(dueDate, title, amount, categoryId, isSpent);
         int rowIndex = repository.findAll().size();
         repository.appendAll(List.of(created));
         return entryForRow(rowIndex);
     }
 
     public synchronized Entry update(
-            int index, LocalDate dueDate, String title, BigDecimal amount, Long categoryId) {
+            int index, LocalDate dueDate, String title, BigDecimal amount, Long categoryId,
+            boolean isSpent) {
         Entry current = entryAt(index);
-        PlannedSpending updated = validate(dueDate, title, amount, categoryId);
+        PlannedSpending updated = validate(dueDate, title, amount, categoryId, isSpent);
 
         Map<String, String> values = new LinkedHashMap<>();
         values.put("DueDate", updated.dueDate() == null ? "" : updated.dueDate().toString());
         values.put("Title", updated.title());
         values.put("Amount", updated.amount().toPlainString());
         values.put("Category_Id", updated.categoryId() == null ? "" : Long.toString(updated.categoryId()));
+        values.put("IsSpent", Boolean.toString(updated.isSpent()));
         if (!repository.updateRowAt(current.rowIndex(), values)) {
             throw new IllegalArgumentException("Unknown planned spending (index " + index + ").");
         }
@@ -114,12 +116,12 @@ public class PlannedSpendingService {
     }
 
     private PlannedSpending validate(
-            LocalDate dueDate, String title, BigDecimal amount, Long categoryId) {
+            LocalDate dueDate, String title, BigDecimal amount, Long categoryId, boolean isSpent) {
         String label = normalizeTitle(title);
         if (amount == null) {
             throw new IllegalArgumentException("An expected amount is required.");
         }
-        return new PlannedSpending(dueDate, label, amount, requireCategory(categoryId));
+        return new PlannedSpending(dueDate, label, amount, requireCategory(categoryId), isSpent);
     }
 
     private Long requireCategory(Long categoryId) {

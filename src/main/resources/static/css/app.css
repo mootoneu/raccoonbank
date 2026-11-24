@@ -1393,6 +1393,10 @@ code {
     accent-color: var(--brand);
 }
 
+.planned-spent-toggle {
+    justify-self: start;
+}
+
 .spending-earnings-toggle {
     font-family: inherit;
 }
@@ -1549,7 +1553,7 @@ code {
 
 .period-stats {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 14px;
     margin-bottom: 18px;
 }
@@ -3305,6 +3309,17 @@ code {
 .planned-card:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
+}
+
+.planned-card.is-spent {
+    border: 2px solid #2F855A;
+    box-shadow: inset 0 0 0 1px rgba(47, 133, 90, 0.35);
+}
+
+.planned-card.is-spent .planned-card-due::after {
+    content: " · spent";
+    font-weight: 700;
+    opacity: 1;
 }
 
 .planned-card-top {

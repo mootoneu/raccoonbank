@@ -37,7 +37,8 @@ public class PlannedSpendingController {
     @PostMapping
     public ResponseEntity<PlannedSpendingResponse> create(@RequestBody PlannedSpendingRequest request) {
         Entry created = service.create(
-                request.dueDate(), request.title(), request.amount(), request.categoryId());
+                request.dueDate(), request.title(), request.amount(), request.categoryId(),
+                request.isSpent());
         return ResponseEntity.status(HttpStatus.CREATED).body(response(created));
     }
 
@@ -46,7 +47,8 @@ public class PlannedSpendingController {
             @RequestParam("index") int index,
             @RequestBody PlannedSpendingRequest request) {
         return response(service.update(
-                index, request.dueDate(), request.title(), request.amount(), request.categoryId()));
+                index, request.dueDate(), request.title(), request.amount(), request.categoryId(),
+                request.isSpent()));
     }
 
     @DeleteMapping
@@ -59,14 +61,15 @@ public class PlannedSpendingController {
         PlannedSpending spending = entry.spending();
         return new PlannedSpendingResponse(
                 entry.index(), spending.dueDate(), spending.title(),
-                spending.amount(), spending.categoryId());
+                spending.amount(), spending.categoryId(), spending.isSpent());
     }
 
     public record PlannedSpendingRequest(
             LocalDate dueDate,
             String title,
             BigDecimal amount,
-            Long categoryId) {
+            Long categoryId,
+            boolean isSpent) {
     }
 
     public record PlannedSpendingResponse(
@@ -74,6 +77,7 @@ public class PlannedSpendingController {
             LocalDate dueDate,
             String title,
             BigDecimal amount,
-            Long categoryId) {
+            Long categoryId,
+            boolean isSpent) {
     }
 }
