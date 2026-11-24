@@ -54,3 +54,15 @@ view-to-view import was introduced. Added Node tests for the expression parser. 
 dropped from 1,671 to 1,010 lines and the module map in `docs/frontend.md` was updated. A browser
 smoke test opened the Spending screen, added and saved a planned item, and evaluated `10 + 5*2` to
 `20` in the amount field with no console errors.
+
+## F-07 — `app.css` is a monolith with dead rules (Medium)
+
+Verified all 13 listed classes were absent from the markup and JS and removed their rules,
+including the responsive overrides. Added `--danger` and `--danger-ring` tokens and removed the
+hard-coded `#C0392B` duplicates. Dropped three `!important` declarations by qualifying the
+selectors or relying on cascade order; commented the nine that are genuinely needed (hidden
+attributes, screen-reader text, validation states and reduced motion). Split the 3,589-line file
+into 15 ordered layer files loaded by `@import` from `app.css`, and moved the 26 D3 colour
+literals into `chart-colors.js` (`CHART`), with `utils.js` re-exporting the shared earned and
+overspend values. Re-checked JS syntax, the module graph and the browser rendering after the
+split.

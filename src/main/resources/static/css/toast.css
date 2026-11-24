@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Toast
+   ========================================================================== */
+
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 80;
+    max-width: min(420px, calc(100vw - 40px));
+    padding: 13px 18px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.45;
+    box-shadow: 0 18px 40px rgba(21, 38, 33, 0.25);
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.success {
+    background: var(--green);
+}
+
+.toast.error {
+    background: var(--accent-ink);
+}

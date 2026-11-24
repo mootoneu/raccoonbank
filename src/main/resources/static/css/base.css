@@ -1,0 +1,127 @@
+/* ==========================================================================
+   RaccoonBank — stylesheet
+   ========================================================================== */
+
+:root {
+    --bg: #F5F1E8;
+    --surface: #FFFFFF;
+    --surface-soft: #FBF9F4;
+    --ink: #152621;
+    --muted: #5F6D68;
+    --muted-light: #64706B;
+    --line: #E6E0D3;
+    --line-soft: #EFEAE0;
+    --brand: #17433C;
+    --brand-dark: #0E332E;
+    --brand-soft: #E3EFE9;
+    --accent: #E4664F;
+    --accent-ink: #B9422C;
+    --accent-soft: #FBE7E0;
+    --green: #1F6B45;
+    --amber-bg: #FFF7E6;
+    --amber-line: #F1DCAC;
+    --amber-ink: #7A5411;
+    --danger: #C0392B;
+    --danger-ring: rgba(192, 57, 43, 0.09);
+    --danger-bg: #FDF0ED;
+    --radius: 22px;
+    --radius-sm: 12px;
+    --shadow: 0 18px 50px rgba(21, 38, 33, 0.07);
+    --shadow-sm: 0 4px 14px rgba(21, 38, 33, 0.06);
+    --font: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Needed: the hidden attribute must win over any component display rule. */
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+        radial-gradient(1100px 560px at 8% -12%, #FBE9E2 0%, rgba(251, 233, 226, 0) 58%),
+        radial-gradient(900px 520px at 102% 0%, #E5F0EA 0%, rgba(229, 240, 234, 0) 55%),
+        var(--bg);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+}
+
+code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: rgba(23, 67, 60, 0.06);
+    border-radius: 5px;
+    padding: 1px 5px;
+}
+
+/* Needed: screen-reader-only text must not be repositioned by its container. */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 20px;
+    z-index: 100;
+    background: var(--brand);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 0 0 10px 10px;
+    text-decoration: none;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+:focus-visible {
+    outline: 3px solid rgba(228, 102, 79, 0.55);
+    outline-offset: 2px;
+}
+
+.container {
+    width: min(1240px, 100%);
+    margin: 0 auto;
+    padding: 0 32px;
+}

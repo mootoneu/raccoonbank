@@ -1,3 +1,4 @@
+import { CHART } from './chart-colors.js';
 /* ==========================================================================
    RaccoonBank - Overview view
    Dashboard totals, recent transactions, the donut chart and cash flow chart.
@@ -157,7 +158,7 @@ function renderChart() {
         .data(pie(data))
         .join('path')
         .attr('fill', entry => safeColor(entry.data.category.color))
-        .attr('stroke', '#ffffff')
+        .attr('stroke', CHART.white)
         .attr('stroke-width', 1.5)
         .style('cursor', 'pointer');
 
@@ -349,11 +350,11 @@ function renderCashflow() {
             .tickFormat(value => compactMoney(value)));
     yAxis.select('.domain').remove();
     yAxis.selectAll('.tick line')
-        .attr('stroke', '#EFEAE0')
+        .attr('stroke', CHART.lineSoft)
         .attr('stroke-dasharray', '2 3');
     yAxis.selectAll('.tick text')
         .attr('x', -10)
-        .attr('fill', '#5F6D68')
+        .attr('fill', CHART.muted)
         .style('font-size', '10.5px');
 
     const tickEvery = Math.max(1, Math.ceil(40 / x.bandwidth()));
@@ -377,9 +378,9 @@ function renderCashflow() {
             .tickFormat(key => model.bucketByKey.get(key).label)
             .tickSize(0)
             .tickPadding(9));
-    xAxis.select('.domain').attr('stroke', '#E6E0D3');
+    xAxis.select('.domain').attr('stroke', CHART.line);
     xAxis.selectAll('.tick text')
-        .attr('fill', '#5F6D68')
+        .attr('fill', CHART.muted)
         .style('font-size', '10.5px')
         .style('font-weight', '600')
         .attr('text-anchor', (key, index, nodes) => {

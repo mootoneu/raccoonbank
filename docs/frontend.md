@@ -19,6 +19,7 @@ are globals inside every module. Everything else is imported explicitly.
 | `spending-detail.js` | Category/group key helpers, segment selection and the transaction detail panel shared with the histogram. | `spendingEntryKey`, `spendingDisplayCategory`, `selectSpendingSegment`, `renderSpendingDetail`, `closeSpendingDetail` |
 | `view-planned.js` | The Planned section: cards, totals, editor modal, remembered draft and arithmetic amount field. | `initPlannedView`, `renderPlannedSpending`, `closePlannedModal` |
 | `expression.js` | Dependency-free arithmetic parser used by the Planned amount field. | `evaluateArithmeticExpression` |
+| `chart-colors.js` | Single source for literal colours used by the SVG charts. | `CHART` |
 | `view-transactions.js` | Transaction filters, sorting, selection, bulk category editing and inline edits. | `initTransactionsView`, `renderTransactions`, `restoreTransactionFilters` |
 | `view-reccuring.js` | Recurring costs for the current month and their matching transactions. The file keeps the existing `reccuring` spelling used by the API and DOM ids. | `initReccuringView`, `renderReccuring` |
 | `view-admin.js` | Category creation, category id changes and category deletion. | `initAdminView`, `renderAdmin` |
@@ -43,9 +44,9 @@ state.js imports nothing
 - `view-*.js` import `state.js` and `utils.js`. They never import `app.js`. The transactions view
   also imports `renderReccuring` from the recurring view, because creating a recurring cost from
   a transaction refreshes that screen; this is the only view-to-view import.
-- `spending-detail.js` and `expression.js` are plain helper modules, not views. `view-spending.js`
-  imports the detail helpers, and `view-planned.js` imports the expression parser. Neither helper
-  imports a view, so the graph stays acyclic.
+- `spending-detail.js`, `expression.js` and `chart-colors.js` are plain helper modules, not views.
+  `view-spending.js` imports the detail helpers and the chart palette, and `view-planned.js`
+  imports the expression parser. Neither helper imports a view, so the graph stays acyclic.
 - `app.js` imports the state, the utilities and all view modules. It is the only module that knows
   both the spending view and the Planned view; plans are rendered when the spending screen opens.
 
@@ -103,6 +104,15 @@ The Spending and Transactions views remember their filters in `localStorage`:
 Each view exports a restore function that the core calls once the ledger has loaded. Saves are
 guarded by `state.filtersRestored` so an early render cannot overwrite the stored values. Keep
 the keys in `utils.js` (`STORAGE_KEYS`) when adding fields.
+
+## Stylesheets
+
+`css/app.css` contains only ordered `@import` statements. The actual rules live in layer files
+in the same folder: `base.css` (tokens and reset), `header.css`, `buttons.css`, `home.css`,
+`stats.css`, `cards.css`, `cashflow.css`, `spending.css`, `import.css`, `toast.css`, `admin.css`,
+`transactions.css`, `reccuring.css`, `responsive.css` and `planned.css`. Keep the order in
+`app.css`: later layers intentionally override earlier ones. `chart-colors.js` mirrors the
+palette tokens for SVG attributes, which cannot use CSS variables directly here.
 
 ## Conventions
 

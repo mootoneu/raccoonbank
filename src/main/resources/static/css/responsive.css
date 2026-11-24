@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1060px) {
+    .hero {
+        gap: 34px;
+    }
+
+    .chart-body {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    .chart-visual {
+        align-self: center;
+    }
+
+    .chart-legend {
+        max-height: 210px;
+    }
+
+    .chart-empty {
+        border-radius: 24px;
+    }
+}
+
+@media (max-width: 960px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 42px 0 32px;
+    }
+
+    .dashboard-grid,
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .period-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .period-stats .period-stat:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .card-head {
+        margin-bottom: 14px;
+    }
+
+    .table-scroll {
+        max-height: 440px;
+    }
+
+    .import-table-wrap {
+        max-height: calc(100vh - 360px);
+    }
+}
+
+@media (max-width: 760px) {
+    .container {
+        padding: 0 18px;
+    }
+
+    .header-inner {
+        height: 66px;
+    }
+
+    .header-note {
+        display: none;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+    }
+
+    .brand-mark svg,
+    .brand-mark img {
+        width: 26px;
+        height: 26px;
+    }
+
+    .brand-name {
+        font-size: 19px;
+    }
+
+    .hero {
+        padding-top: 34px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 17px 18px;
+    }
+
+    .stat-value {
+        font-size: 1.55rem;
+    }
+
+    .chart-card,
+    .recent-card,
+    .cashflow-card {
+        padding: 19px 17px 16px;
+    }
+
+    .cashflow-card {
+        margin-bottom: 18px;
+    }
+
+    .cashflow-head {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cashflow-summary {
+        gap: 10px 20px;
+    }
+
+    .cashflow-value {
+        font-size: 18px;
+    }
+
+    .cashflow-legend {
+        width: 100%;
+        margin-left: 0;
+        padding-bottom: 0;
+    }
+
+    .spending-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .spending-tools {
+        width: 100%;
+        margin-left: 0;
+        gap: 8px;
+    }
+
+    .filter-menu {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
+    .filter-trigger {
+        width: 100%;
+    }
+
+    .filter-panel {
+        left: 0;
+        right: auto;
+        width: min(288px, calc(100vw - 52px));
+    }
+
+    .period-nav {
+        gap: 6px;
+    }
+
+    .period-label {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .period-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .period-stat {
+        padding: 14px 16px;
+    }
+
+    .histogram-card {
+        padding: 19px 17px 16px;
+    }
+
+    .spending-detail {
+        padding: 18px 17px 14px;
+    }
+
+    .detail-head {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .detail-side {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .detail-real-date {
+        display: none;
+    }
+
+    .view-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding-top: 8px;
+    }
+
+    .view-actions {
+        padding: 0;
+    }
+
+    .view-actions .btn {
+        width: 100%;
+    }
+
+    .import-toolbar {
+        flex-wrap: wrap;
+        gap: 4px 12px;
+    }
+
+    .toolbar-hint {
+        white-space: normal;
+        font-size: 11px;
+    }
+
+    .save-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .save-bar-actions {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .save-bar-actions .btn {
+        flex: 1 1 8rem;
+    }
+
+    #save-all {
+        flex-basis: 100%;
+    }
+
+    .import-table-wrap {
+        max-height: 55vh;
+    }
+
+    .alert {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .alert-error .btn {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 560px) {
+    .header-actions .btn span {
+        display: none;
+    }
+
+    .header-nav .nav-home {
+        display: none;
+    }
+
+    .nav-link {
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+
+    .spending-controls {
+        padding: 8px;
+    }
+
+    .spending-tools {
+        flex-wrap: wrap;
+    }
+
+    .filter-menu {
+        flex: 1 1 100%;
+    }
+
+    .segmented {
+        width: 100%;
+    }
+
+    .segment-btn {
+        flex: 1;
+        padding: 8px 6px;
+    }
+
+    .cashflow-stat {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .cashflow-value {
+        font-size: 16.5px;
+    }
+
+    .cashflow-label {
+        font-size: 9.5px;
+    }
+
+    .hero h1 {
+        font-size: 2.35rem;
+    }
+
+    .hero-actions {
+        align-items: stretch;
+    }
+
+    .hero-actions .btn {
+        flex: 1;
+    }
+
+    .trust-note {
+        align-items: flex-start;
+        line-height: 1.45;
+    }
+
+    .chart-visual {
+        flex-basis: 230px;
+        width: 230px;
+    }
+
+    .chart-body {
+        gap: 14px;
+    }
+
+    .col-type {
+        display: none;
+    }
+
+    .tx-title,
+    .tx-sub {
+        max-width: 165px;
+    }
+
+    .recent-table th,
+    .recent-table td {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    .page-footer {
+        flex-wrap: wrap;
+        text-align: center;
+        padding-bottom: 22px;
+    }
+
+    .toast {
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+        max-width: none;
+    }
+
+    .empty-pig {
+        width: 52px;
+        height: 52px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

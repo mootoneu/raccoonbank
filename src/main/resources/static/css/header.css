@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(245, 241, 232, 0.82);
+    border-bottom: 1px solid rgba(230, 224, 211, 0.8);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 76px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    border-radius: 14px;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 14px;
+    background: var(--brand);
+    color: #F2A08E;
+    box-shadow: 0 6px 16px rgba(23, 67, 60, 0.18);
+    transition: transform 0.2s ease;
+}
+
+.brand-mark svg,
+.brand-mark img {
+    width: 29px;
+    height: 29px;
+}
+
+.brand:hover .brand-mark {
+    transform: rotate(-4deg) translateY(-1px);
+}
+
+.brand-name {
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    color: var(--brand);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.header-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.header-note svg {
+    width: 15px;
+    height: 15px;
+    color: var(--green);
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid rgba(230, 224, 211, 0.85);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.nav-link {
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 650;
+    line-height: 1;
+    transition: color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nav-link:hover {
+    color: var(--brand);
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.nav-link.is-active {
+    background: var(--surface);
+    color: var(--brand);
+    box-shadow: var(--shadow-sm);
+}

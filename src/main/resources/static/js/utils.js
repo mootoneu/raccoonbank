@@ -5,10 +5,11 @@
    ========================================================================== */
 
 import { state, CATEGORY_NONE, FALLBACK_COLOR, getCategory } from './state.js';
+import { CHART } from './chart-colors.js';
 
-export const EARNED_COLOR = '#1F6B45';
-export const OVERSPEND_COLOR = '#E4664F';
-const INK = '#152621';
+export const EARNED_COLOR = CHART.earned;
+export const OVERSPEND_COLOR = CHART.overspend;
+const INK = CHART.ink;
 const WHITE_RGB = Object.freeze({ r: 255, g: 255, b: 255 });
 const INK_RGB = Object.freeze({ r: 21, g: 38, b: 33 });
 const MIN_CONTRAST = 4.5;

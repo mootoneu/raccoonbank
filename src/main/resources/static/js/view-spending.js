@@ -1,3 +1,4 @@
+import { CHART } from './chart-colors.js';
 /* ==========================================================================
    RaccoonBank - Spending view
    The stacked histogram, its category/group filter, period navigation and the
@@ -651,11 +652,11 @@ function renderHistogram(model) {
             .tickFormat(value => compactMoney(value)));
     yAxis.select('.domain').remove();
     yAxis.selectAll('.tick line')
-        .attr('stroke', '#EFEAE0')
+        .attr('stroke', CHART.lineSoft)
         .attr('stroke-dasharray', '2 3');
     yAxis.selectAll('.tick text')
         .attr('x', -10)
-        .attr('fill', '#5F6D68')
+        .attr('fill', CHART.muted)
         .style('font-size', '10.5px');
 
     const tickKeys = spendingTickKeys(model);
@@ -667,9 +668,9 @@ function renderHistogram(model) {
             .tickFormat(key => model.bucketByKey.get(key).label)
             .tickSize(0)
             .tickPadding(10));
-    xAxis.select('.domain').attr('stroke', '#E6E0D3');
+    xAxis.select('.domain').attr('stroke', CHART.line);
     xAxis.selectAll('.tick text')
-        .attr('fill', '#5F6D68')
+        .attr('fill', CHART.muted)
         .style('font-size', '10.5px')
         .style('font-weight', '600');
 
@@ -704,7 +705,7 @@ function renderHistogram(model) {
                 .attr('y1', 0)
                 .attr('x2', 0)
                 .attr('y2', 7)
-                .attr('stroke', '#FFFFFF')
+                .attr('stroke', CHART.white)
                 .attr('stroke-width', 2.4)
                 .attr('opacity', 0.72);
         });
@@ -744,7 +745,7 @@ function renderHistogram(model) {
         .attr('y', segment => y(segment.y1))
         .attr('height', segment => Math.max(0.8, y(segment.y0) - y(segment.y1)))
         .attr('rx', Math.min(2.5, x.bandwidth() / 4))
-        .attr('stroke', segment => (segment.recurring ? '#000000' : '#FFFFFF'))
+        .attr('stroke', segment => (segment.recurring ? CHART.black : CHART.white))
         .attr('stroke-width', segment => (segment.recurring ? 2 : 0.8))
         .attr('tabindex', segment => (segment.recurring ? null : 0))
         .attr('role', segment => (segment.recurring ? 'img' : 'button'))
@@ -766,7 +767,7 @@ function renderHistogram(model) {
     segments
         .on('mouseenter', function (event, segment) {
             segments.attr('opacity', other => (other === segment ? 1 : 0.3));
-            d3.select(this).attr('stroke', '#152621');
+            d3.select(this).attr('stroke', CHART.ink);
             const count = segment.recurring
                 ? segment.bucket.recurringCosts.filter(item => item.key === segment.key).length
                 : (segment.bucket.counts.get(segment.key) || 0);
@@ -787,7 +788,7 @@ function renderHistogram(model) {
         })
         .on('mouseleave', function (event, segment) {
             segments.attr('opacity', 1);
-            d3.select(this).attr('stroke', segment.recurring ? '#000000' : '#FFFFFF');
+            d3.select(this).attr('stroke', segment.recurring ? CHART.black : CHART.white);
             tooltip.style('opacity', 0);
         })
         .on('click', function (event, segment) {
@@ -832,7 +833,7 @@ function drawTodayMarker(root, todayKey, x, innerHeight) {
         .attr('x2', cx)
         .attr('y1', -8)
         .attr('y2', innerHeight)
-        .attr('stroke', '#5F6D68')
+        .attr('stroke', CHART.muted)
         .attr('stroke-width', 1.4)
         .attr('stroke-dasharray', '4 4')
         .attr('opacity', 0.7);
@@ -840,7 +841,7 @@ function drawTodayMarker(root, todayKey, x, innerHeight) {
         .attr('x', labelX)
         .attr('y', -12)
         .attr('text-anchor', 'middle')
-        .attr('fill', '#5F6D68')
+        .attr('fill', CHART.muted)
         .style('font-size', '9.5px')
         .style('font-weight', '700')
         .text('Today');
@@ -861,7 +862,7 @@ function drawOverspendMarkers(root, model, x, y) {
         .attr('cy', bucket => y(bucket.total + bucket.recurring) - 7)
         .attr('r', Math.min(3.5, Math.max(2, x.bandwidth() / 5)))
         .attr('fill', OVERSPEND_COLOR)
-        .attr('stroke', '#FFFFFF')
+        .attr('stroke', CHART.white)
         .attr('stroke-width', 1)
         .attr('pointer-events', 'none');
 }
@@ -880,7 +881,7 @@ function drawEarningsLine(root, model, x, y) {
         .attr('class', 'earned-halo')
         .attr('d', path)
         .attr('fill', 'none')
-        .attr('stroke', '#FFFFFF')
+        .attr('stroke', CHART.white)
         .attr('stroke-width', 5)
         .attr('stroke-linejoin', 'round')
         .attr('stroke-linecap', 'round')
@@ -903,7 +904,7 @@ function drawEarningsLine(root, model, x, y) {
         .attr('cx', point => point.cx)
         .attr('cy', point => point.cy)
         .attr('r', model.buckets.length > 40 ? 2.6 : 3.6)
-        .attr('fill', '#FFFFFF')
+        .attr('fill', CHART.white)
         .attr('stroke', EARNED_COLOR)
         .attr('stroke-width', 1.8)
         .on('mouseenter', function (event, point) {
