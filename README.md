@@ -262,7 +262,7 @@ category id.
 ## Build and test
 
 ```bash
-mvnw.cmd test          # 119 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
+mvnw.cmd test          # 126 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
 node --test src/test/js/*.test.mjs   # 4 Node tests for expressions and the ES module graph
 mvnw.cmd package       # executable jar in target/
 java -jar target/raccoonbank-1.0.0.jar

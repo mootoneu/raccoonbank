@@ -130,3 +130,11 @@ down in `docs/concurrency.md` and linked from the README and the documentation c
 `PlannedSpendingService.create` now derives and returns the created entry from the rows it already
 read inside the locked section instead of calling `findAll()` a second time. Added a Mockito test
 that asserts a single repository read for a create.
+
+## F-14 — Tests exercised the wrong update path (Medium)
+
+All `TransactionUpdateTest` cases now call the 7-argument production method. Added
+`TransactionEditIntegrationTest`, which saves a transaction through `POST /api/transactions`,
+edits every editable field (including the category) through `PUT /api/transactions/{id}`, and
+reloads it to confirm persistence. It uses its own data directory so it cannot disturb the
+counting assertions in the main integration test.

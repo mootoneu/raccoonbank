@@ -47,7 +47,8 @@ class TransactionUpdateTest {
 
     @Test
     void updatesOnlyTheCategoryAndDescription() {
-        Transaction updated = service.updateTransaction(1, 20, "  Refund  ");
+        Transaction updated = service.updateTransaction(
+                1, 20, null, "  Refund  ", null, null, null);
 
         assertEquals(new Transaction(1, 20, "CARD", new BigDecimal("-12.50"),
                 LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 4),
@@ -60,16 +61,18 @@ class TransactionUpdateTest {
 
     @Test
     void updatesTheReferenceAndKeepsItWhenNotGiven() {
-        Transaction updated = service.updateTransaction(1, 10, "old note", " REF-42 ");
+        Transaction updated = service.updateTransaction(
+                1, 10, null, "old note", " REF-42 ", null, null);
 
         assertEquals("REF-42", updated.billId());
         assertEquals("REF-42", transactionRepository.findAll().get(0).billId());
-        assertEquals("REF-42", service.updateTransaction(1, 10, "old note", null).billId());
+        assertEquals("REF-42", service.updateTransaction(
+                1, 10, null, "old note", null, null, null).billId());
     }
 
     @Test
     void allowsUncategorizedAndAnEmptyDescription() {
-        Transaction updated = service.updateTransaction(1, 0, null);
+        Transaction updated = service.updateTransaction(1, 0, null, "", null, null, null);
 
         assertEquals(0L, updated.categoryId());
         assertEquals("", updated.description());
@@ -171,8 +174,11 @@ class TransactionUpdateTest {
 
     @Test
     void rejectsUnknownCategoriesAndTransactions() {
-        assertThrows(IllegalArgumentException.class, () -> service.updateTransaction(1, 99, ""));
-        assertThrows(IllegalArgumentException.class, () -> service.updateTransaction(1, -1, ""));
-        assertThrows(IllegalArgumentException.class, () -> service.updateTransaction(42, 10, ""));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateTransaction(1, 99, null, "", null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateTransaction(1, -1, null, "", null, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateTransaction(42, 10, null, "", null, null, null));
     }
 }
