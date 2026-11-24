@@ -47,6 +47,21 @@ class LegacyTransactionsMigratorTest {
     }
 
     @Test
+    void convertsTheOldZeroBillSentinelOnce() throws IOException {
+        Files.writeString(tempDir.resolve("transactions.csv"),
+                "Id,Category_Id,PaymentType,Amount,BankDate,RealDate,Title,Bill_Id\n"
+                        + "1,1,DEBIT,-1.00,2026-10-13,,SHOP,0\n"
+                        + "2,1,DEBIT,-2.00,2026-10-14,,OTHER,42\n",
+                StandardCharsets.UTF_8);
+
+        assertTrue(migrator.migrate(tempDir));
+
+        List<String> lines = Files.readAllLines(tempDir.resolve("transactions.csv"));
+        assertTrue(lines.get(1).endsWith(",,"));
+        assertTrue(lines.get(2).endsWith(",42"));
+    }
+
+    @Test
     void leavesCurrentFormatAlone() throws IOException {
         String content = "Id,Category_Id,PaymentType,Amount,BankDate,RealDate,Title,"
                 + "Description,Bill_Id\n"

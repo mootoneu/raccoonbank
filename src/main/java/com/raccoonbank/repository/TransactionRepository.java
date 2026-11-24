@@ -34,7 +34,7 @@ public class TransactionRepository extends AbstractCsvRepository<Transaction> {
                 optionalDate(row, 5, "RealDate"),
                 text(row, 6),
                 text(row, 7),
-                billId(row, 8));
+                text(row, 8));
     }
 
     @Override
@@ -86,15 +86,6 @@ public class TransactionRepository extends AbstractCsvRepository<Transaction> {
         } catch (RuntimeException ex) {
             return false;
         }
-    }
-
-    /**
-     * Bill identifiers used to be integers and {@code 0} meant "no bill". They
-     * are now free-form strings, so the old sentinel is read as blank.
-     */
-    private static String billId(List<String> row, int index) {
-        String value = text(row, index);
-        return "0".equals(value) ? "" : value;
     }
 
     private static String formatAmount(BigDecimal amount) {

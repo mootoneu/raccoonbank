@@ -154,13 +154,13 @@ class TransactionServiceTest {
     }
 
     @Test
-    void readsLegacyZeroBillIdAsBlank() throws Exception {
+    void readsZeroBillIdLiterallyInCurrentFiles() throws Exception {
         Files.writeString(tempDir.resolve("transactions.csv"),
                 "Id,Category_Id,PaymentType,Amount,BankDate,RealDate,Title,Description,Bill_Id\n"
                         + "1,1,DEBIT,-42.15,2026-10-13,2026-10-12,LIDL,,0\n");
 
         Transaction transaction = service.findAll().get(0);
-        assertEquals("", transaction.billId());
+        assertEquals("0", transaction.billId());
     }
 
     private static TransactionDraft draft(

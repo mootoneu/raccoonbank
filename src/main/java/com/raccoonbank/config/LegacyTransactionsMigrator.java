@@ -76,7 +76,7 @@ public class LegacyTransactionsMigrator {
                     realDate,
                     padded.get(6),
                     "",
-                    padded.get(7)));
+                    legacyBillId(padded.get(7))));
             count++;
         }
 
@@ -84,6 +84,15 @@ public class LegacyTransactionsMigrator {
         log.info("Migrated {} legacy transactions in {} to the current CSV format",
                 count, file);
         return true;
+    }
+
+    /**
+     * The old ledger stored bill ids as integers, where 0 meant "no bill".
+     * Convert that sentinel once, during the migration; from now on 0 is a
+     * perfectly valid free-form bill id.
+     */
+    private static String legacyBillId(String value) {
+        return "0".equals(value == null ? "" : value.trim()) ? "" : value;
     }
 
     static String isoDate(String value, int record, String field) {

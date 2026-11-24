@@ -106,3 +106,9 @@ imported it in the spending view. Verified in a browser with a seeded ledger: se
 clicking a segment selects it and opens the detail panel, and the earnings toggle switches
 `aria-pressed` and adds/removes the line without console errors. Added a Node test that checks
 every named ES-module import resolves to an actual export.
+
+## F-11 — Bill id `0` was erased on load (Low)
+
+The repository no longer rewrites `0` to an empty string. The old integer sentinel is converted
+once by `LegacyTransactionsMigrator` when a legacy ledger is migrated, after which `0` is valid
+free-form text. Added tests for both behaviours and clarified the README.

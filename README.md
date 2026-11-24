@@ -282,8 +282,9 @@ Id,Category_Id,PaymentType,Amount,BankDate,RealDate,Title,Description,Bill_Id
 Ids are assigned by the backend on save and are never reused. `Category_Id` refers to
 `categories.csv`; `0` means *Uncategorized* (the synthetic category is not stored in
 `categories.csv`). `RealDate` is never empty: when the bank statement has no usable real date,
-it is set to `BankDate`. `Bill_Id` is free-form text and may be empty; older files used `0` to
-mean "no bill", which is still read as empty.
+it is set to `BankDate`. `Bill_Id` is free-form text and may be empty; the legacy ledger used `0` to
+mean "no bill", and the one-time legacy migration converts it to empty. In current files `0` is
+read literally, so it can be used as a reference.
 
 ### `categories.csv`
 

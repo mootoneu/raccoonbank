@@ -88,6 +88,16 @@ class TransactionUpdateTest {
     }
 
     @Test
+    void readsBillIdZeroAsLiteralText() {
+        transactionRepository.appendAll(List.of(new Transaction(9, 0, "DEBIT",
+                new BigDecimal("-1.00"), LocalDate.of(2026, 1, 6), LocalDate.of(2026, 1, 6),
+                "ZERO BILL", "", "0")));
+
+        assertEquals("0", transactionRepository.findAll().stream()
+                .filter(transaction -> transaction.id() == 9).findFirst().orElseThrow().billId());
+    }
+
+    @Test
     void changesTheCategoryThroughTheProductionUpdatePath() {
         Transaction updated = service.updateTransaction(
                 1, 20, "GROCERIES", "note", "B1", new BigDecimal("-12.50"), null);
