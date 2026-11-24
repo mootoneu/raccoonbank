@@ -13,7 +13,7 @@ are globals inside every module. Everything else is imported explicitly.
 | --- | --- | --- |
 | `app.js` | Application core and entry point. Owns bootstrap, navigation, initial data loading and cross-view coordination. | none (entry point) |
 | `state.js` | The single shared `state` object, derived selectors and the API actions that load server data. Imports nothing. | `state`, `getCategory`, `categoryKey`, `categoryGroupId`, `groupCategory`, `adminGroups`, `loadLedger`, `refreshTransactions`, `refreshReccuring` |
-| `utils.js` | Formatting, escaping, colors, dates, localStorage, toasts and small shared DOM/HTML helpers. | `money`, `esc`, `toNumber`, `categoryPalette`, `categoryChip`, `readStoredState`, `storeState`, `toast`, ... |
+| `utils.js` | Formatting, escaping, colors, dates, localStorage, toasts, small shared DOM/HTML helpers, and the shared inline transaction editor markup/save logic. | `money`, `esc`, `toNumber`, `categoryPalette`, `categoryChip`, `readStoredState`, `storeState`, `toast`, `renderDetailEditRow`, `saveTransactionEdit`, ... |
 | `view-home.js` | Overview dashboard: totals, recent transactions, donut chart and cash-flow chart. | `initHomeView`, `renderHome`, `renderCashflow` |
 | `view-spending.js` | Spending histogram, category/group filter, period navigation, legend and summary cards. | `initSpendingView`, `renderSpending`, `ensureSpendingAnchors`, `restoreSpendingFilters`, `resetSpendingState` |
 | `spending-detail.js` | Category/group key helpers, segment selection and the transaction detail panel shared with the histogram. | `spendingEntryKey`, `spendingDisplayCategory`, `selectSpendingSegment`, `renderSpendingDetail`, `closeSpendingDetail` |

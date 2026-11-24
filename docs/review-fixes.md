@@ -66,3 +66,12 @@ into 15 ordered layer files loaded by `@import` from `app.css`, and moved the 26
 literals into `chart-colors.js` (`CHART`), with `utils.js` re-exporting the shared earned and
 overspend values. Re-checked JS syntax, the module graph and the browser rendering after the
 split.
+
+## F-08 — Documentation and copy disagree with the code (Medium)
+
+Corrected the launcher name in both README locations and in the project layout, the test count,
+the Recurring/To-spend card semantics, and the number of CSV files in `index.html`. Completed the
+REST table from the controllers (transaction edits, bulk category update, category CRUD, planned
+spending and the query-string recurring endpoints), removed the fake PID from `raccoonbank.cmd`,
+and noted the shared editor code in the `utils.js` module row. Added `docs/checklist.md` and
+linked it from the README.

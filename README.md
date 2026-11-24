@@ -97,7 +97,7 @@ mvnw.cmd spring-boot:run
 
 Then open <http://localhost:8080>.
 
-On Windows you can also double-click `start-server.cmd` instead of running Maven manually. It
+On Windows you can also double-click `raccoonbank.cmd` instead of running Maven manually. It
 starts the server from the project root and keeps the console window open after the server stops,
 so you can read the logs.
 
@@ -135,11 +135,12 @@ navigation keeps covering the whole ledger. In group mode the control lists grou
 is labelled **All groups**. **Reset** (or the button in an empty histogram) clears the filter.
 
 The summary cards at the top show the total spent, total earned and transaction count for the
-selected period, plus two recurring-cost cards for the current month: **Recurring costs** is the
-sum of the expected costs and **To spend** is that sum minus what has already been spent.
-Positive recurring entries (gains such as the expected monthly income) are excluded from both.
-**Planned spent** sums the amounts of all planned items marked as **Already spent**, regardless of
-the selected period.
+selected period, plus two recurring-cost cards for the current month. **Recurring costs** shows
+the *remaining* amount (expected costs minus what has already been spent this month), with the
+subtitle `remaining of €X` giving the expected total. **To spend** is calculated as
+`gains − spent + remaining recurring`, so positive recurring entries (gains such as an expected
+monthly income) are included; a negative result is shown in red. **Planned spent** sums the
+amounts of all planned items marked as **Already spent**, regardless of the selected period.
 
 The foldable **Planned** card sits between the summary cards and the histogram and lists the
 one-off purchases stored in `planned_spending.csv`. Its header shows **Total this month** (items
@@ -254,7 +255,8 @@ category id.
 ## Build and test
 
 ```bash
-mvnw.cmd test          # 90 tests: CSV, OFX parser, import mapping, backups, migration, services, REST flow
+mvnw.cmd test          # 113 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
+node --test src/test/js/*.test.mjs   # 3 Node tests for the expression parser
 mvnw.cmd package       # executable jar in target/
 java -jar target/raccoonbank-1.0.0.jar
 ```
@@ -352,13 +354,24 @@ contain any text, not only digits.
 | `GET` | `/api/transactions` | List saved transactions |
 | `POST` | `/api/transactions` | Save a batch of drafts, returns `{"saved": n}` |
 | `POST` | `/api/transactions/import` | Upload an OFX file (`multipart/form-data`, field `file`), returns drafts and warnings |
+| `PUT` | `/api/transactions/{id}` | Edit a transaction; an optional `split` object creates a second row from the original |
+| `PUT` | `/api/transactions/category` | Set the category of several transactions, `{"ids": [1, 2], "categoryId": 10}` |
 | `GET` | `/api/categories` | List categories |
+| `POST` | `/api/categories` | Create a category from `{"name": "Sport", "color": "#00AA00", "groupId": null}` |
+| `PATCH` | `/api/categories/{id}/id` | Change a category id, `{"newId": 120}` |
+| `DELETE` | `/api/categories/{id}?replacementId=0` | Delete a category and move its references to the replacement |
 | `GET` | `/api/default-categories` | List title-matching rules |
 | `POST` | `/api/default-categories` | Create a rule from `{"categoryId": n, "pattern": "TITLE", "description": "optional note"}` |
+| `GET` | `/api/planned-spending` | List planned items with their position in the displayed order |
+| `POST` | `/api/planned-spending` | Create an item from `{"dueDate": "2026-11-27", "title": "Lego", "amount": 79.97, "categoryId": 490, "isSpent": false}` |
+| `PUT` | `/api/planned-spending?index=n` | Update the item at position `n` in the sorted list |
+| `DELETE` | `/api/planned-spending?index=n` | Delete the item at position `n` in the sorted list |
 | `GET` | `/api/reccuring-costs` | List recurring costs |
 | `POST` | `/api/reccuring-costs` | Create a cost from `{"day": 5, "title": "RENT", "amount": -800.00, "categoryId": 100}` |
 | `PUT` | `/api/reccuring-costs/{title}` | Update the cost identified by its current title |
+| `PUT` | `/api/reccuring-costs?title=...` | The same update with the title in the query string (titles containing `/`) |
 | `DELETE` | `/api/reccuring-costs/{title}` | Delete the cost identified by its title |
+| `DELETE` | `/api/reccuring-costs?title=...` | The same delete with the title in the query string |
 
 Example preview response:
 
@@ -412,13 +425,13 @@ step. `app.js` is the entry point and application core, each screen lives in `vi
 shared state and selectors are in `state.js`, and formatting/storage/DOM helpers are in
 `utils.js`. The spending histogram, its detail panel, the Planned section and the arithmetic
 expression parser are separate modules; `app.js` wires them together. See
-[docs/frontend.md](docs/frontend.md) for the module map, dependency rules and the checklist for
-adding a view.
+[docs/frontend.md](docs/frontend.md) for the module map and dependency rules. Use
+[docs/checklist.md](docs/checklist.md) when changing behaviour, endpoints or data files.
 
 ## Project layout
 
 ```
-start-server.cmd  Windows launcher that keeps the console open
+raccoonbank.cmd   Windows launcher that keeps the console open
 scripts/          helper and migration scripts
 src/main/java/com/raccoonbank/
   config/       startup, data-directory properties, rolling backups

@@ -18,7 +18,7 @@ if "%EXIT_CODE%"=="0" (
 ) else (
     echo The server stopped with exit code %EXIT_CODE%.
 	netstat -ano | findstr :8080
-	echo You can kill the server with taskkill.exe /PID 12345 /F
+	echo If port 8080 is still in use, use the PID from the output above with taskkill.exe /F /PID.
 )
 echo Press any key to close this window.
 pause >nul
