@@ -96,3 +96,13 @@ original amount and rejects the request with a clear message before writing anyt
 original row and append the split row in a single locked rewrite. Added tests for an inconsistent
 split (with a "writes nothing" assertion) and for the split row inheriting the edited category;
 documented the rule in the README.
+
+## Regression — missing `isSpendingSelected` export (after F-06)
+
+The F-06 extraction left `isSpendingSelected` private in `spending-detail.js` while the histogram
+still called it, so rendering with data threw `ReferenceError: isSpendingSelected is not defined`
+and, indirectly, the earnings-line toggle appeared to do nothing. Exported the helper and
+imported it in the spending view. Verified in a browser with a seeded ledger: segments render,
+clicking a segment selects it and opens the detail panel, and the earnings toggle switches
+`aria-pressed` and adds/removes the line without console errors. Added a Node test that checks
+every named ES-module import resolves to an actual export.

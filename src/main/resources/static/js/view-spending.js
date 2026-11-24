@@ -8,7 +8,8 @@ import { CHART } from './chart-colors.js';
 import { state, categoryKey } from './state.js';
 import {
     spendingCategoryKey, spendingEntryKey, spendingDisplayCategory, spendingBucketLabel,
-    selectSpendingSegment, renderSpendingDetail, moveDetailPeriod, closeSpendingDetail
+    isSpendingSelected, selectSpendingSegment, renderSpendingDetail, moveDetailPeriod,
+    closeSpendingDetail
 } from './spending-detail.js';
 import {
     EARNED_COLOR, OVERSPEND_COLOR, STORAGE_KEYS, categoryPalette, compactMoney,

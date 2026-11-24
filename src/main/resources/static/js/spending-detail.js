@@ -32,7 +32,7 @@ export function spendingBucketLabel() {
    Segment selection
    -------------------------------------------------------------------------- */
 
-function isSpendingSelected(segment) {
+export function isSpendingSelected(segment) {
     const selection = state.spendingSelection;
     return Boolean(selection
         && selection.key === segment.key
