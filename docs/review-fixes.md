@@ -43,3 +43,14 @@ Added `com.raccoonbank.csv.CsvFiles` with shared `read`, `write`, `writeAtomical
 it instead of private copies. Header comparison is case-insensitive everywhere; the legacy
 transactions migrator no longer uses a case-sensitive `List.equals`. Added `CsvFilesTest` and a
 case-insensitive migration test, and documented the shared convention in the README.
+
+## F-06 — `view-spending.js` does four jobs (High)
+
+Extracted the arithmetic parser to `expression.js`, the Planned section to `view-planned.js`
+(with its own `initPlannedView`/`renderPlannedSpending`), and the category grouping plus detail
+panel to `spending-detail.js`. `app.js` now wires the Planned view and renders it when the
+spending screen opens; Planned edits re-render the spending summary through a callback, so no new
+view-to-view import was introduced. Added Node tests for the expression parser. The spending view
+dropped from 1,671 to 1,010 lines and the module map in `docs/frontend.md` was updated. A browser
+smoke test opened the Spending screen, added and saved a planned item, and evaluated `10 + 5*2` to
+`20` in the amount field with no console errors.

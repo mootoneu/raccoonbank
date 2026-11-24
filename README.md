@@ -410,8 +410,10 @@ location. The cache setting makes browsers revalidate the ES modules after an up
 The UI is split into native ES modules under `src/main/resources/static/js/`; there is no build
 step. `app.js` is the entry point and application core, each screen lives in `view-<name>.js`,
 shared state and selectors are in `state.js`, and formatting/storage/DOM helpers are in
-`utils.js`. See [docs/frontend.md](docs/frontend.md) for the module map, dependency rules and
-the checklist for adding a view.
+`utils.js`. The spending histogram, its detail panel, the Planned section and the arithmetic
+expression parser are separate modules; `app.js` wires them together. See
+[docs/frontend.md](docs/frontend.md) for the module map, dependency rules and the checklist for
+adding a view.
 
 ## Project layout
 

@@ -15,7 +15,10 @@ are globals inside every module. Everything else is imported explicitly.
 | `state.js` | The single shared `state` object, derived selectors and the API actions that load server data. Imports nothing. | `state`, `getCategory`, `categoryKey`, `categoryGroupId`, `groupCategory`, `adminGroups`, `loadLedger`, `refreshTransactions`, `refreshReccuring` |
 | `utils.js` | Formatting, escaping, colors, dates, localStorage, toasts and small shared DOM/HTML helpers. | `money`, `esc`, `toNumber`, `categoryPalette`, `categoryChip`, `readStoredState`, `storeState`, `toast`, ... |
 | `view-home.js` | Overview dashboard: totals, recent transactions, donut chart and cash-flow chart. | `initHomeView`, `renderHome`, `renderCashflow` |
-| `view-spending.js` | Spending histogram, category/group filter, period navigation, legend and transaction detail panel. | `initSpendingView`, `renderSpending`, `ensureSpendingAnchors`, `restoreSpendingFilters`, `resetSpendingState` |
+| `view-spending.js` | Spending histogram, category/group filter, period navigation, legend and summary cards. | `initSpendingView`, `renderSpending`, `ensureSpendingAnchors`, `restoreSpendingFilters`, `resetSpendingState` |
+| `spending-detail.js` | Category/group key helpers, segment selection and the transaction detail panel shared with the histogram. | `spendingEntryKey`, `spendingDisplayCategory`, `selectSpendingSegment`, `renderSpendingDetail`, `closeSpendingDetail` |
+| `view-planned.js` | The Planned section: cards, totals, editor modal, remembered draft and arithmetic amount field. | `initPlannedView`, `renderPlannedSpending`, `closePlannedModal` |
+| `expression.js` | Dependency-free arithmetic parser used by the Planned amount field. | `evaluateArithmeticExpression` |
 | `view-transactions.js` | Transaction filters, sorting, selection, bulk category editing and inline edits. | `initTransactionsView`, `renderTransactions`, `restoreTransactionFilters` |
 | `view-reccuring.js` | Recurring costs for the current month and their matching transactions. The file keeps the existing `reccuring` spelling used by the API and DOM ids. | `initReccuringView`, `renderReccuring` |
 | `view-admin.js` | Category creation, category id changes and category deletion. | `initAdminView`, `renderAdmin` |
@@ -40,7 +43,11 @@ state.js imports nothing
 - `view-*.js` import `state.js` and `utils.js`. They never import `app.js`. The transactions view
   also imports `renderReccuring` from the recurring view, because creating a recurring cost from
   a transaction refreshes that screen; this is the only view-to-view import.
-- `app.js` imports the state, the utilities and all view modules.
+- `spending-detail.js` and `expression.js` are plain helper modules, not views. `view-spending.js`
+  imports the detail helpers, and `view-planned.js` imports the expression parser. Neither helper
+  imports a view, so the graph stays acyclic.
+- `app.js` imports the state, the utilities and all view modules. It is the only module that knows
+  both the spending view and the Planned view; plans are rendered when the spending screen opens.
 
 This keeps the graph acyclic. A view that needs the core to refresh other screens receives a
 callback from `app.js` instead of importing it:
@@ -48,6 +55,7 @@ callback from `app.js` instead of importing it:
 | Callback | Passed to | What the core does |
 | --- | --- | --- |
 | `afterChange` | `initSpendingView`, `initTransactionsView` | Reload transactions, then render home, spending and transactions. |
+| `onPlannedChange` | `initPlannedView` | Re-render the spending summary cards after a planned item is added, edited or deleted. |
 | `onLedgerChanged` | `initAdminView` | Reload categories/transactions/recurring, reset spending, render home and admin. |
 | `onSaved` | `initImportView` | Reset spending, switch to home, reload transactions and render home. |
 | `onShow` | `initImportView` | Switch to the import view. |
@@ -56,7 +64,8 @@ callback from `app.js` instead of importing it:
 
 1. `index.html` loads jQuery, D3 and then `app.js` as a module.
 2. The jQuery ready handler in `app.js` sets up the date label, calls each view's
-   `init<View>View()` to bind its events, binds core navigation, and starts `loadInitialData()`.
+   `init<View>View()` (including `initPlannedView()`) to bind its events, binds core navigation,
+   and starts `loadInitialData()`.
 3. `loadInitialData()` calls `loadLedger()` in `state.js`, restores the saved filters and renders
    the home view. If another view is already visible, it is rendered too.
 4. Navigation functions in `app.js` (`openSpending`, `openTransactions`, ...) guard unsaved
@@ -106,6 +115,8 @@ the keys in `utils.js` (`STORAGE_KEYS`) when adding fields.
 - Add a new view by creating `view-<name>.js`, exporting `init<Name>View()` and
   `render<Name>()`, importing and calling `init<Name>View()` from `app.js`, adding the view
   container to `showView()`, and adding the navigation wiring in `bindCoreEvents()`.
+- Pure helpers can be tested with Node: `node --test src/test/js/*.test.mjs`. The small
+  `package.json` in the `js/` folder marks those files as ES modules outside the browser too.
 - Static assets are served with `Cache-Control: no-cache`
   (`spring.web.resources.cache.cachecontrol.no-cache=true`) so that browsers revalidate the
   individual ES modules after an update.

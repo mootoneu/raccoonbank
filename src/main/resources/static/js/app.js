@@ -10,6 +10,7 @@ import {
     initSpendingView, renderSpending, ensureSpendingAnchors, restoreSpendingFilters,
     resetSpendingState
 } from './view-spending.js';
+import { initPlannedView, renderPlannedSpending } from './view-planned.js';
 import { initTransactionsView, renderTransactions, restoreTransactionFilters } from './view-transactions.js';
 import { initReccuringView, renderReccuring } from './view-reccuring.js';
 import { initAdminView, renderAdmin } from './view-admin.js';
@@ -63,6 +64,7 @@ function openSpending() {
     ensureSpendingAnchors();
     showView('spending');
     renderSpending();
+    renderPlannedSpending();
 }
 
 function openReccuring() {
@@ -206,6 +208,7 @@ async function loadInitialData() {
         resetSpendingState();
         restoreSpendingFilters();
         renderSpending();
+        renderPlannedSpending();
     }
     if (!$('#transactions-view').prop('hidden')) {
         renderTransactions();
@@ -219,6 +222,7 @@ $(function () {
     setTodayLabel();
     initHomeView();
     initSpendingView({ afterChange: afterTransactionChange });
+    initPlannedView({ onPlannedChange: renderSpending });
     initTransactionsView({ afterChange: afterTransactionChange });
     initReccuringView();
     initAdminView({ onLedgerChanged: afterLedgerChange });
