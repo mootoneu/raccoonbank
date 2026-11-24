@@ -23,12 +23,15 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final CategoryRepository categoryRepository;
+    private final LedgerLock ledgerLock;
 
     public TransactionService(
             TransactionRepository transactionRepository,
-            CategoryRepository categoryRepository) {
+            CategoryRepository categoryRepository,
+            LedgerLock ledgerLock) {
         this.transactionRepository = transactionRepository;
         this.categoryRepository = categoryRepository;
+        this.ledgerLock = ledgerLock;
     }
 
     public List<Transaction> findAll() {
@@ -44,7 +47,11 @@ public class TransactionService {
      * identifiers. The method is synchronized so two saves cannot allocate the
      * same identifiers.
      */
-    public synchronized int saveAll(List<TransactionDraft> drafts) {
+    public int saveAll(List<TransactionDraft> drafts) {
+        return ledgerLock.call(() -> saveAllLocked(drafts));
+    }
+
+    private int saveAllLocked(List<TransactionDraft> drafts) {
         if (drafts == null || drafts.isEmpty()) {
             return 0;
         }
@@ -111,7 +118,7 @@ public class TransactionService {
      * field is kept as stored.
      */
     public Transaction updateTransaction(long id, long categoryId, String description) {
-        return updateTransaction(id, categoryId, description, null);
+        return ledgerLock.call(() -> updateTransaction(id, categoryId, description, null));
     }
 
     /**
@@ -119,7 +126,12 @@ public class TransactionService {
      * saved transaction. A {@code null} reference leaves it unchanged. Every other
      * field is kept as stored.
      */
-    public synchronized Transaction updateTransaction(
+    public Transaction updateTransaction(
+            long id, long categoryId, String description, String billId) {
+        return ledgerLock.call(() -> updateTransactionLocked(id, categoryId, description, billId));
+    }
+
+    private Transaction updateTransactionLocked(
             long id, long categoryId, String description, String billId) {
         if (categoryId < 0) {
             throw new IllegalArgumentException("Category is invalid.");
@@ -163,7 +175,14 @@ public class TransactionService {
      * is given, appends a second transaction copied from the original. A null
      * editable field leaves the stored value unchanged.
      */
-    public synchronized Transaction updateTransaction(
+    public Transaction updateTransaction(
+            long id, long categoryId, String title, String description, String billId,
+            BigDecimal amount, SplitValues split) {
+        return ledgerLock.call(() -> updateTransactionLocked(
+                id, categoryId, title, description, billId, amount, split));
+    }
+
+    private Transaction updateTransactionLocked(
             long id, long categoryId, String title, String description, String billId,
             BigDecimal amount, SplitValues split) {
         if (categoryId < 0) {
@@ -237,7 +256,11 @@ public class TransactionService {
      *
      * @return the number of transactions updated
      */
-    public synchronized int updateCategory(List<Long> ids, long categoryId) {
+    public int updateCategory(List<Long> ids, long categoryId) {
+        return ledgerLock.call(() -> updateCategoryLocked(ids, categoryId));
+    }
+
+    private int updateCategoryLocked(List<Long> ids, long categoryId) {
         if (ids == null || ids.isEmpty()) {
             throw new IllegalArgumentException("Select at least one transaction.");
         }

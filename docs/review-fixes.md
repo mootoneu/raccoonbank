@@ -18,3 +18,11 @@ order and only then marks `.migration-category-groups-v1` as `complete`. `verify
 startup: an `in-progress` marker or a category reference that no longer resolves stops startup
 with instructions to restore the latest snapshot. Added tests for the marker, the interrupted
 migration and dangling references; documented the recovery procedure in the README.
+
+## F-03 — Multi-file operations have no commit point (Medium)
+
+Added a single application-wide `LedgerLock` and routed every mutating service method through
+it, so an id change or category deletion excludes recurring-cost, planned-spending, transaction
+and default-rule writes as well. `CategoryService` no longer locks individual services from
+outside. Failures during its five-file rewrites now say to restore the latest snapshot, and the
+failure mode is documented in the README. Added `LedgerLockTest` for reentrancy and lock release.

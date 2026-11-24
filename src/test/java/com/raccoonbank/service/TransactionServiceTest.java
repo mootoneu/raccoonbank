@@ -38,7 +38,7 @@ class TransactionServiceTest {
                 new Category(10, 0, 10, "Groceries", "Groceries", "#2E7D32"),
                 new Category(20, 0, 20, "Income", "Income", "#1B5E20")));
         transactionRepository = new TransactionRepository(properties);
-        service = new TransactionService(transactionRepository, categoryRepository);
+        service = new TransactionService(transactionRepository, categoryRepository, new LedgerLock());
     }
 
     @Test

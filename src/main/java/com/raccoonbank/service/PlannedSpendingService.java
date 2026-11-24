@@ -35,12 +35,15 @@ public class PlannedSpendingService {
 
     private final PlannedSpendingRepository repository;
     private final CategoryRepository categoryRepository;
+    private final LedgerLock ledgerLock;
 
     public PlannedSpendingService(
             PlannedSpendingRepository repository,
-            CategoryRepository categoryRepository) {
+            CategoryRepository categoryRepository,
+            LedgerLock ledgerLock) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
+        this.ledgerLock = ledgerLock;
     }
 
     /** A planned spending with its position in the displayed order and in the file. */
@@ -51,7 +54,12 @@ public class PlannedSpendingService {
         return entries();
     }
 
-    public synchronized Entry create(
+    public Entry create(
+            LocalDate dueDate, String title, BigDecimal amount, Long categoryId, boolean isSpent) {
+        return ledgerLock.call(() -> createLocked(dueDate, title, amount, categoryId, isSpent));
+    }
+
+    private Entry createLocked(
             LocalDate dueDate, String title, BigDecimal amount, Long categoryId, boolean isSpent) {
         PlannedSpending created = validate(dueDate, title, amount, categoryId, isSpent);
         int rowIndex = repository.findAll().size();
@@ -59,7 +67,13 @@ public class PlannedSpendingService {
         return entryForRow(rowIndex);
     }
 
-    public synchronized Entry update(
+    public Entry update(
+            int index, LocalDate dueDate, String title, BigDecimal amount, Long categoryId,
+            boolean isSpent) {
+        return ledgerLock.call(() -> updateLocked(index, dueDate, title, amount, categoryId, isSpent));
+    }
+
+    private Entry updateLocked(
             int index, LocalDate dueDate, String title, BigDecimal amount, Long categoryId,
             boolean isSpent) {
         Entry current = entryAt(index);
@@ -77,7 +91,11 @@ public class PlannedSpendingService {
         return entryForRow(current.rowIndex());
     }
 
-    public synchronized void delete(int index) {
+    public void delete(int index) {
+        ledgerLock.run(() -> deleteLocked(index));
+    }
+
+    private void deleteLocked(int index) {
         Entry current = entryAt(index);
         if (!repository.deleteRowAt(current.rowIndex())) {
             throw new IllegalArgumentException("Unknown planned spending (index " + index + ").");

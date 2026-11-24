@@ -35,7 +35,7 @@ class ReccuringCostsServiceTest {
                 new Category(100, 1, 0, "Housing", "Housing", "#8A0000"),
                 new Category(110, 1, 10, "Housing", "Water", "#9C2017")));
         service = new ReccuringCostsService(
-                new ReccuringCostsRepository(properties), categoryRepository);
+                new ReccuringCostsRepository(properties), categoryRepository, new LedgerLock());
     }
 
     @Test

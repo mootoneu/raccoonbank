@@ -71,9 +71,8 @@ class CategoryServiceTest {
                 defaultCategoryRepository,
                 reccuringCostsRepository,
                 plannedSpendingRepository,
-                new TransactionService(transactionRepository, categoryRepository),
-                new DefaultCategoryService(defaultCategoryRepository, categoryRepository),
-                new DataBackupService(properties));
+                new DataBackupService(properties),
+                new LedgerLock());
     }
 
     @Test

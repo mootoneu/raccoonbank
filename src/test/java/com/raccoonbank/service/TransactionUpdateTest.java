@@ -41,7 +41,7 @@ class TransactionUpdateTest {
                 new Transaction(2, 0, "DEBIT", new BigDecimal("-3.00"),
                         LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 5),
                         "BANK FEE", "", "")));
-        service = new TransactionService(transactionRepository, categoryRepository);
+        service = new TransactionService(transactionRepository, categoryRepository, new LedgerLock());
     }
 
     @Test

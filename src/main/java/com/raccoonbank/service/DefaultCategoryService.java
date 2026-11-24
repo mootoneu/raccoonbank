@@ -17,12 +17,15 @@ public class DefaultCategoryService {
 
     private final DefaultCategoryRepository repository;
     private final CategoryRepository categoryRepository;
+    private final LedgerLock ledgerLock;
 
     public DefaultCategoryService(
             DefaultCategoryRepository repository,
-            CategoryRepository categoryRepository) {
+            CategoryRepository categoryRepository,
+            LedgerLock ledgerLock) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
+        this.ledgerLock = ledgerLock;
     }
 
     public List<DefaultCategory> findAll() {
@@ -37,7 +40,11 @@ public class DefaultCategoryService {
      * given, {@code description}. Repeated whitespace is collapsed so the
      * stored pattern matches the normalized titles produced by the OFX parser.
      */
-    public synchronized DefaultCategory create(long categoryId, String pattern, String description) {
+    public DefaultCategory create(long categoryId, String pattern, String description) {
+        return ledgerLock.call(() -> createLocked(categoryId, pattern, description));
+    }
+
+    private DefaultCategory createLocked(long categoryId, String pattern, String description) {
         String normalized = normalize(pattern);
         if (normalized.isEmpty()) {
             throw new IllegalArgumentException("A title is required to create a default category.");

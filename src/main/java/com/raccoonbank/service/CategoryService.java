@@ -35,9 +35,8 @@ public class CategoryService {
     private final DefaultCategoryRepository defaultCategoryRepository;
     private final ReccuringCostsRepository reccuringCostsRepository;
     private final PlannedSpendingRepository plannedSpendingRepository;
-    private final TransactionService transactionService;
-    private final DefaultCategoryService defaultCategoryService;
     private final DataBackupService backupService;
+    private final LedgerLock ledgerLock;
 
     public CategoryService(
             CategoryRepository repository,
@@ -45,17 +44,15 @@ public class CategoryService {
             DefaultCategoryRepository defaultCategoryRepository,
             ReccuringCostsRepository reccuringCostsRepository,
             PlannedSpendingRepository plannedSpendingRepository,
-            TransactionService transactionService,
-            DefaultCategoryService defaultCategoryService,
-            DataBackupService backupService) {
+            DataBackupService backupService,
+            LedgerLock ledgerLock) {
         this.repository = repository;
         this.transactionRepository = transactionRepository;
         this.defaultCategoryRepository = defaultCategoryRepository;
         this.reccuringCostsRepository = reccuringCostsRepository;
         this.plannedSpendingRepository = plannedSpendingRepository;
-        this.transactionService = transactionService;
-        this.defaultCategoryService = defaultCategoryService;
         this.backupService = backupService;
+        this.ledgerLock = ledgerLock;
     }
 
     public List<Category> findAll() {
@@ -72,7 +69,11 @@ public class CategoryService {
      * Adds a category. A {@code null} group creates a new group whose root is the
      * new category; otherwise the category is appended to the existing group.
      */
-    public synchronized Category create(String name, String color, Long groupId) {
+    public Category create(String name, String color, Long groupId) {
+        return ledgerLock.call(() -> createLocked(name, color, groupId));
+    }
+
+    private Category createLocked(String name, String color, Long groupId) {
         String label = normalizeName(name);
         String hex = normalizeColor(color);
         List<Category> all = repository.findAll();
@@ -94,11 +95,7 @@ public class CategoryService {
      * directory is backed up before anything is written.
      */
     public IdChange changeId(long oldId, long newId) {
-        synchronized (transactionService) {
-            synchronized (defaultCategoryService) {
-                return rewriteId(oldId, newId);
-            }
-        }
+        return ledgerLock.call(() -> rewriteId(oldId, newId));
     }
 
     private IdChange rewriteId(long oldId, long newId) {
@@ -136,11 +133,17 @@ public class CategoryService {
         }
 
         backup();
-        int transactions = transactionRepository.replaceLongValue("Category_Id", oldId, newId);
-        int rules = defaultCategoryRepository.replaceLongValue("Category_Id", oldId, newId);
-        reccuringCostsRepository.replaceLongValue("Category_Id", oldId, newId);
-        plannedSpendingRepository.replaceLongValue("Category_Id", oldId, newId);
-        repository.replaceLongValue("Id", oldId, newId);
+        int transactions;
+        int rules;
+        try {
+            transactions = transactionRepository.replaceLongValue("Category_Id", oldId, newId);
+            rules = defaultCategoryRepository.replaceLongValue("Category_Id", oldId, newId);
+            reccuringCostsRepository.replaceLongValue("Category_Id", oldId, newId);
+            plannedSpendingRepository.replaceLongValue("Category_Id", oldId, newId);
+            repository.replaceLongValue("Id", oldId, newId);
+        } catch (CsvException ex) {
+            throw incomplete(ex);
+        }
         return new IdChange(oldId, newId, transactions, rules);
     }
 
@@ -150,11 +153,7 @@ public class CategoryService {
      * of the data directory is taken before anything is written.
      */
     public Deletion delete(long id, long replacementId) {
-        synchronized (transactionService) {
-            synchronized (defaultCategoryService) {
-                return removeCategory(id, replacementId);
-            }
-        }
+        return ledgerLock.call(() -> removeCategory(id, replacementId));
     }
 
     private Deletion removeCategory(long id, long replacementId) {
@@ -174,11 +173,17 @@ public class CategoryService {
         }
 
         backup();
-        int transactions = transactionRepository.replaceLongValue("Category_Id", id, replacementId);
-        int rules = defaultCategoryRepository.replaceLongValue("Category_Id", id, replacementId);
-        reccuringCostsRepository.replaceLongValue("Category_Id", id, replacementId);
-        plannedSpendingRepository.replaceLongValue("Category_Id", id, replacementId);
-        repository.deleteLongValue("Id", id);
+        int transactions;
+        int rules;
+        try {
+            transactions = transactionRepository.replaceLongValue("Category_Id", id, replacementId);
+            rules = defaultCategoryRepository.replaceLongValue("Category_Id", id, replacementId);
+            reccuringCostsRepository.replaceLongValue("Category_Id", id, replacementId);
+            plannedSpendingRepository.replaceLongValue("Category_Id", id, replacementId);
+            repository.deleteLongValue("Id", id);
+        } catch (CsvException ex) {
+            throw incomplete(ex);
+        }
         return new Deletion(id, replacementId, transactions, rules);
     }
 
@@ -215,8 +220,19 @@ public class CategoryService {
         try {
             backupService.backupBeforeChange();
         } catch (IOException ex) {
-            throw new CsvException("Cannot back up the data directory before changing the category id.", ex);
+            throw incomplete(ex);
         }
+    }
+
+    /**
+     * A category change spans five files. There is no commit point across them,
+     * so the only safe recovery after a failed write is the snapshot we just took.
+     */
+    private static CsvException incomplete(Exception cause) {
+        return new CsvException(cause.getMessage()
+                + " The operation may have changed only some of the CSV files. Stop the app and "
+                + "restore the five files from the most recent snapshot in the backup directory.",
+                cause);
     }
 
     private static String normalizeName(String value) {

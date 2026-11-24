@@ -18,12 +18,15 @@ public class ReccuringCostsService {
 
     private final ReccuringCostsRepository repository;
     private final CategoryRepository categoryRepository;
+    private final LedgerLock ledgerLock;
 
     public ReccuringCostsService(
             ReccuringCostsRepository repository,
-            CategoryRepository categoryRepository) {
+            CategoryRepository categoryRepository,
+            LedgerLock ledgerLock) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
+        this.ledgerLock = ledgerLock;
     }
 
     public List<ReccuringCosts> findAll() {
@@ -38,7 +41,11 @@ public class ReccuringCostsService {
      * Adds an expected recurring cost. Titles are unique (ignoring case) because
      * the title is what links a cost to its saved transactions.
      */
-    public synchronized ReccuringCosts create(int day, String title, BigDecimal amount, Long categoryId) {
+    public ReccuringCosts create(int day, String title, BigDecimal amount, Long categoryId) {
+        return ledgerLock.call(() -> createLocked(day, title, amount, categoryId));
+    }
+
+    private ReccuringCosts createLocked(int day, String title, BigDecimal amount, Long categoryId) {
         String label = normalizeTitle(title);
         int expectedDay = normalizeDay(day);
         BigDecimal expectedAmount = requireAmount(amount);
@@ -58,7 +65,12 @@ public class ReccuringCostsService {
      * Changes an expected recurring cost. The existing title identifies the row;
      * the title in the new values may be different.
      */
-    public synchronized ReccuringCosts update(
+    public ReccuringCosts update(
+            String originalTitle, int day, String title, BigDecimal amount, Long categoryId) {
+        return ledgerLock.call(() -> updateLocked(originalTitle, day, title, amount, categoryId));
+    }
+
+    private ReccuringCosts updateLocked(
             String originalTitle, int day, String title, BigDecimal amount, Long categoryId) {
         String key = normalizeTitle(originalTitle);
         String label = normalizeTitle(title);
@@ -89,7 +101,11 @@ public class ReccuringCostsService {
     /**
      * Removes the recurring cost with the given title.
      */
-    public synchronized void delete(String title) {
+    public void delete(String title) {
+        ledgerLock.run(() -> deleteLocked(title));
+    }
+
+    private void deleteLocked(String title) {
         String key = normalizeTitle(title);
         if (repository.deleteRowsByText("Title", key) == 0) {
             throw new IllegalArgumentException("Unknown recurring cost \"" + key + "\".");

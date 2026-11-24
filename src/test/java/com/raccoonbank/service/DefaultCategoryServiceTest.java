@@ -37,7 +37,7 @@ class DefaultCategoryServiceTest {
         defaultCategoryRepository.appendAll(List.of(
                 new DefaultCategory(3, 10, "CARREFOUR", "")));
 
-        service = new DefaultCategoryService(defaultCategoryRepository, categoryRepository);
+        service = new DefaultCategoryService(defaultCategoryRepository, categoryRepository, new LedgerLock());
     }
 
     @Test

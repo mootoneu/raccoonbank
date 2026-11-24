@@ -39,7 +39,7 @@ class PlannedSpendingServiceTest {
                 new Category(490, 4, 90, "Loisir", "Lego", "#69F5E2"),
                 new Category(510, 5, 10, "Maison", "Meuble", "#FFAC43")));
         repository = new PlannedSpendingRepository(properties);
-        service = new PlannedSpendingService(repository, categoryRepository);
+        service = new PlannedSpendingService(repository, categoryRepository, new LedgerLock());
     }
 
     @Test
