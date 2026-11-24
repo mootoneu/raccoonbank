@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.UnaryOperator;
 
 /**
  * Base class for the three CSV backed repositories. Reads are done in full and
@@ -109,38 +110,11 @@ public abstract class AbstractCsvRepository<T> {
      */
     public int replaceLongValue(String column, long from, long to) {
         int index = columnIndex(column);
-        lock.lock();
-        try {
-            ensureExists();
-            List<List<String>> rows = readRows();
-            if (rows.isEmpty()) {
-                return 0;
-            }
-            checkHeader(rows.get(0));
-            List<List<String>> updated = new ArrayList<>(rows.size());
-            updated.add(rows.get(0));
-            int changed = 0;
-            for (int i = 1; i < rows.size(); i++) {
-                List<String> row = rows.get(i);
-                if (!isBlank(row) && holdsLong(row, index, from)) {
-                    List<String> copy = new ArrayList<>(pad(row));
-                    copy.set(index, Long.toString(to));
-                    updated.add(copy);
-                    changed++;
-                } else {
-                    updated.add(row);
-                }
-            }
-            if (changed == 0) {
-                return 0;
-            }
-            writeRows(updated);
-            return changed;
-        } catch (IOException ex) {
-            throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
-        } finally {
-            lock.unlock();
-        }
+        return rewrite((row, i) -> holdsLong(row, index, from),
+                row -> {
+                    row.set(index, Long.toString(to));
+                    return row;
+                });
     }
 
     /**
@@ -161,42 +135,7 @@ public abstract class AbstractCsvRepository<T> {
      */
     public int updateRows(String keyColumn, Set<Long> keys, Map<String, String> values) {
         int keyIndex = columnIndex(keyColumn);
-        Map<Integer, String> changes = new LinkedHashMap<>();
-        values.forEach((column, value) -> changes.put(columnIndex(column), value));
-        lock.lock();
-        try {
-            ensureExists();
-            List<List<String>> rows = readRows();
-            if (rows.isEmpty()) {
-                return 0;
-            }
-            checkHeader(rows.get(0));
-            List<List<String>> updated = new ArrayList<>(rows.size());
-            updated.add(rows.get(0));
-            int changed = 0;
-            for (int i = 1; i < rows.size(); i++) {
-                List<String> row = rows.get(i);
-                if (!isBlank(row) && matchesAny(row, keyIndex, keys)) {
-                    List<String> copy = new ArrayList<>(pad(row));
-                    for (Map.Entry<Integer, String> change : changes.entrySet()) {
-                        copy.set(change.getKey(), change.getValue());
-                    }
-                    updated.add(copy);
-                    changed++;
-                } else {
-                    updated.add(row);
-                }
-            }
-            if (changed == 0) {
-                return 0;
-            }
-            writeRows(updated);
-            return changed;
-        } catch (IOException ex) {
-            throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
-        } finally {
-            lock.unlock();
-        }
+        return rewrite((row, i) -> matchesAny(row, keyIndex, keys), setColumns(changes(values)));
     }
 
     /**
@@ -208,42 +147,7 @@ public abstract class AbstractCsvRepository<T> {
      */
     public int updateRowsByText(String keyColumn, String key, Map<String, String> values) {
         int keyIndex = columnIndex(keyColumn);
-        Map<Integer, String> changes = new LinkedHashMap<>();
-        values.forEach((column, value) -> changes.put(columnIndex(column), value));
-        lock.lock();
-        try {
-            ensureExists();
-            List<List<String>> rows = readRows();
-            if (rows.isEmpty()) {
-                return 0;
-            }
-            checkHeader(rows.get(0));
-            List<List<String>> updated = new ArrayList<>(rows.size());
-            updated.add(rows.get(0));
-            int changed = 0;
-            for (int i = 1; i < rows.size(); i++) {
-                List<String> row = rows.get(i);
-                if (!isBlank(row) && holdsText(row, keyIndex, key)) {
-                    List<String> copy = new ArrayList<>(pad(row));
-                    for (Map.Entry<Integer, String> change : changes.entrySet()) {
-                        copy.set(change.getKey(), change.getValue());
-                    }
-                    updated.add(copy);
-                    changed++;
-                } else {
-                    updated.add(row);
-                }
-            }
-            if (changed == 0) {
-                return 0;
-            }
-            writeRows(updated);
-            return changed;
-        } catch (IOException ex) {
-            throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
-        } finally {
-            lock.unlock();
-        }
+        return rewrite((row, i) -> holdsText(row, keyIndex, key), setColumns(changes(values)));
     }
 
     /**
@@ -254,35 +158,7 @@ public abstract class AbstractCsvRepository<T> {
      */
     public int deleteRowsByText(String column, String value) {
         int index = columnIndex(column);
-        lock.lock();
-        try {
-            ensureExists();
-            List<List<String>> rows = readRows();
-            if (rows.isEmpty()) {
-                return 0;
-            }
-            checkHeader(rows.get(0));
-            List<List<String>> kept = new ArrayList<>(rows.size());
-            kept.add(rows.get(0));
-            int removed = 0;
-            for (int i = 1; i < rows.size(); i++) {
-                List<String> row = rows.get(i);
-                if (!isBlank(row) && holdsText(row, index, value)) {
-                    removed++;
-                } else {
-                    kept.add(row);
-                }
-            }
-            if (removed == 0) {
-                return 0;
-            }
-            writeRows(kept);
-            return removed;
-        } catch (IOException ex) {
-            throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
-        } finally {
-            lock.unlock();
-        }
+        return rewrite((row, i) -> holdsText(row, index, value), row -> null);
     }
 
     /**
@@ -292,35 +168,7 @@ public abstract class AbstractCsvRepository<T> {
      */
     public int deleteLongValue(String column, long value) {
         int index = columnIndex(column);
-        lock.lock();
-        try {
-            ensureExists();
-            List<List<String>> rows = readRows();
-            if (rows.isEmpty()) {
-                return 0;
-            }
-            checkHeader(rows.get(0));
-            List<List<String>> kept = new ArrayList<>(rows.size());
-            kept.add(rows.get(0));
-            int removed = 0;
-            for (int i = 1; i < rows.size(); i++) {
-                List<String> row = rows.get(i);
-                if (!isBlank(row) && holdsLong(row, index, value)) {
-                    removed++;
-                } else {
-                    kept.add(row);
-                }
-            }
-            if (removed == 0) {
-                return 0;
-            }
-            writeRows(kept);
-            return removed;
-        } catch (IOException ex) {
-            throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
-        } finally {
-            lock.unlock();
-        }
+        return rewrite((row, i) -> holdsLong(row, index, value), row -> null);
     }
 
     /**
@@ -334,47 +182,8 @@ public abstract class AbstractCsvRepository<T> {
         if (index < 0) {
             return false;
         }
-        Map<Integer, String> changes = new LinkedHashMap<>();
-        values.forEach((column, value) -> changes.put(columnIndex(column), value));
-        lock.lock();
-        try {
-            ensureExists();
-            List<List<String>> rows = readRows();
-            if (rows.isEmpty()) {
-                return false;
-            }
-            checkHeader(rows.get(0));
-            List<List<String>> updated = new ArrayList<>(rows.size());
-            updated.add(rows.get(0));
-            int current = -1;
-            boolean changed = false;
-            for (int i = 1; i < rows.size(); i++) {
-                List<String> row = rows.get(i);
-                if (isBlank(row)) {
-                    updated.add(row);
-                    continue;
-                }
-                current++;
-                if (current == index) {
-                    List<String> copy = new ArrayList<>(pad(row));
-                    for (Map.Entry<Integer, String> change : changes.entrySet()) {
-                        copy.set(change.getKey(), change.getValue());
-                    }
-                    updated.add(copy);
-                    changed = true;
-                } else {
-                    updated.add(row);
-                }
-            }
-            if (changed) {
-                writeRows(updated);
-            }
-            return changed;
-        } catch (IOException ex) {
-            throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
-        } finally {
-            lock.unlock();
-        }
+        int[] current = {-1};
+        return rewrite((row, i) -> ++current[0] == index, setColumns(changes(values))) > 0;
     }
 
     /**
@@ -387,6 +196,58 @@ public abstract class AbstractCsvRepository<T> {
         if (index < 0) {
             return false;
         }
+        int[] current = {-1};
+        return rewrite((row, i) -> ++current[0] == index, row -> null) > 0;
+    }
+
+    /**
+     * The single read-modify-write scaffold shared by every public rewrite.
+     * Blank rows are kept verbatim and are not counted by positional matchers;
+     * matching rows are padded before being handed to the edit.
+     *
+     * @return the number of matched rows (removed or replaced)
+     */
+    private int rewrite(RowMatcher matcher, RowEdit edit) {
+        lock.lock();
+        try {
+            ensureExists();
+            List<List<String>> rows = readRows();
+            if (rows.isEmpty()) {
+                return 0;
+            }
+            checkHeader(rows.get(0));
+            List<List<String>> updated = new ArrayList<>(rows.size());
+            updated.add(rows.get(0));
+            int changed = 0;
+            for (int i = 1; i < rows.size(); i++) {
+                List<String> row = rows.get(i);
+                if (isBlank(row) || !matcher.matches(row, i)) {
+                    updated.add(row);
+                    continue;
+                }
+                List<String> result = edit.apply(pad(row));
+                if (result != null) {
+                    updated.add(result);
+                }
+                changed++;
+            }
+            if (changed == 0) {
+                return 0;
+            }
+            writeRows(updated);
+            return changed;
+        } catch (IOException ex) {
+            throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Applies a whole-file transformation under the repository lock. Used when a
+     * single operation changes existing rows and appends new ones.
+     */
+    protected boolean rewriteAll(UnaryOperator<List<List<String>>> transform) {
         lock.lock();
         try {
             ensureExists();
@@ -395,32 +256,37 @@ public abstract class AbstractCsvRepository<T> {
                 return false;
             }
             checkHeader(rows.get(0));
-            List<List<String>> kept = new ArrayList<>(rows.size());
-            kept.add(rows.get(0));
-            int current = -1;
-            boolean removed = false;
-            for (int i = 1; i < rows.size(); i++) {
-                List<String> row = rows.get(i);
-                if (isBlank(row)) {
-                    kept.add(row);
-                    continue;
-                }
-                current++;
-                if (current == index) {
-                    removed = true;
-                } else {
-                    kept.add(row);
-                }
-            }
-            if (removed) {
-                writeRows(kept);
-            }
-            return removed;
+            writeRows(transform.apply(rows));
+            return true;
         } catch (IOException ex) {
             throw new CsvException("Cannot update " + file + ": " + ex.getMessage(), ex);
         } finally {
             lock.unlock();
         }
+    }
+
+    private Map<Integer, String> changes(Map<String, String> values) {
+        Map<Integer, String> changes = new LinkedHashMap<>();
+        values.forEach((column, value) -> changes.put(columnIndex(column), value));
+        return changes;
+    }
+
+    private static RowEdit setColumns(Map<Integer, String> changes) {
+        return row -> {
+            changes.forEach(row::set);
+            return row;
+        };
+    }
+
+    @FunctionalInterface
+    private interface RowMatcher {
+        boolean matches(List<String> row, int index);
+    }
+
+    @FunctionalInterface
+    private interface RowEdit {
+        /** @return the row to keep, or {@code null} to remove it */
+        List<String> apply(List<String> row);
     }
 
     protected abstract T fromRow(List<String> row);

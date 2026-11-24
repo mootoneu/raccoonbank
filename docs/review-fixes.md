@@ -26,3 +26,12 @@ it, so an id change or category deletion excludes recurring-cost, planned-spendi
 and default-rule writes as well. `CategoryService` no longer locks individual services from
 outside. Failures during its five-file rewrites now say to restore the latest snapshot, and the
 failure mode is documented in the README. Added `LedgerLockTest` for reentrancy and lock release.
+
+## F-04 — `AbstractCsvRepository` duplicates the read-modify-write scaffold (High)
+
+All seven public rewrite methods now delegate to one private `rewrite(matcher, edit)` template
+(`replaceLongValue`, `updateRow`/`updateRows`, `updateRowsByText`, `deleteRowsByText`,
+`deleteLongValue`, `updateRowAt`, `deleteRowAt`). A protected `rewriteAll` handles operations that
+replace and append rows in a single locked pass. Public APIs are unchanged. Added
+`AbstractCsvRepositoryTest` with 10 tests covering every rewrite method, blank-row handling,
+padding, no-op writes, error mapping and `rewriteAll`; the file shrank from 620 to 444 lines.
