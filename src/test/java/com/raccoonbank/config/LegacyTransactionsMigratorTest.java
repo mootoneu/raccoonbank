@@ -59,6 +59,18 @@ class LegacyTransactionsMigratorTest {
     }
 
     @Test
+    void matchesTheLegacyHeaderIgnoringCaseLikeTheOtherMigrators() throws IOException {
+        Files.writeString(tempDir.resolve("transactions.csv"),
+                "id,category_id,paymenttype,amount,bankdate,realdate,title,bill_id\n"
+                        + "1,1,DEBIT,-1.00,2026-10-13,2026-10-12,SHOP,\n",
+                StandardCharsets.UTF_8);
+
+        assertTrue(migrator.migrate(tempDir));
+        assertTrue(Files.readString(tempDir.resolve("transactions.csv")).startsWith(
+                "Id,Category_Id,PaymentType,Amount,BankDate,RealDate,Title,Description,Bill_Id"));
+    }
+
+    @Test
     void doesNothingWhenTheLedgerDoesNotExist() throws IOException {
         assertFalse(migrator.migrate(tempDir));
     }

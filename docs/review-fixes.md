@@ -35,3 +35,11 @@ All seven public rewrite methods now delegate to one private `rewrite(matcher, e
 replace and append rows in a single locked pass. Public APIs are unchanged. Added
 `AbstractCsvRepositoryTest` with 10 tests covering every rewrite method, blank-row handling,
 padding, no-op writes, error mapping and `rewriteAll`; the file shrank from 620 to 444 lines.
+
+## F-05 — Migrators copy each other (Medium)
+
+Added `com.raccoonbank.csv.CsvFiles` with shared `read`, `write`, `writeAtomically`,
+`moveAtomically`, `isBlankRow`, `padTo` and `headerMatches` helpers. All four migrators now use
+it instead of private copies. Header comparison is case-insensitive everywhere; the legacy
+transactions migrator no longer uses a case-sensitive `List.equals`. Added `CsvFilesTest` and a
+case-insensitive migration test, and documented the shared convention in the README.

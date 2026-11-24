@@ -1,13 +1,9 @@
 package com.raccoonbank.config;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,7 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.raccoonbank.csv.CsvException;
-import com.raccoonbank.csv.CsvUtils;
+import com.raccoonbank.csv.CsvFiles;
 
 /**
  * Migrates the pre-grouping category model. Older files only had
@@ -62,8 +58,8 @@ public class LegacyCategoryGroupsMigrator {
             return false;
         }
 
-        List<List<String>> rows = read(file);
-        if (rows.isEmpty() || !matchesLegacyHeader(rows.get(0))) {
+        List<List<String>> rows = CsvFiles.read(file);
+        if (rows.isEmpty() || !CsvFiles.headerMatches(rows.get(0), LEGACY_HEADER)) {
             return false;
         }
 
@@ -71,10 +67,10 @@ public class LegacyCategoryGroupsMigrator {
         Map<Long, LegacyCategory> byId = new LinkedHashMap<>();
         for (int index = 1; index < rows.size(); index++) {
             List<String> row = rows.get(index);
-            if (isBlank(row)) {
+            if (CsvFiles.isBlankRow(row)) {
                 continue;
             }
-            List<String> padded = pad(row);
+            List<String> padded = CsvFiles.padTo(row, LEGACY_HEADER.size());
             long id = parseId(padded.get(0), "categories.csv record " + index);
             LegacyCategory category = new LegacyCategory(id, padded.get(1), padded.get(2));
             if (byId.putIfAbsent(id, category) != null) {
@@ -124,7 +120,7 @@ public class LegacyCategoryGroupsMigrator {
             }
             staged.add(stage(file, migrated));
             for (StagedFile entry : staged) {
-                move(entry.temp(), entry.target());
+                CsvFiles.moveAtomically(entry.temp(), entry.target());
             }
             writeMarker(dataDirectory, MARKER_DONE);
         } catch (IOException ex) {
@@ -159,15 +155,15 @@ public class LegacyCategoryGroupsMigrator {
         if (!Files.isRegularFile(categories)) {
             return;
         }
-        List<List<String>> rows = read(categories);
-        if (rows.isEmpty() || !matchesCurrentHeader(rows.get(0))) {
+        List<List<String>> rows = CsvFiles.read(categories);
+        if (rows.isEmpty() || !CsvFiles.headerMatches(rows.get(0), CURRENT_HEADER)) {
             // A legacy file has not been migrated yet; verify again after the migration.
             return;
         }
         Set<Long> known = new HashSet<>();
         for (int index = 1; index < rows.size(); index++) {
             List<String> row = rows.get(index);
-            if (isBlank(row)) {
+            if (CsvFiles.isBlankRow(row)) {
                 continue;
             }
             String value = row.isEmpty() || row.get(0) == null ? "" : row.get(0).trim();
@@ -196,11 +192,11 @@ public class LegacyCategoryGroupsMigrator {
         if (!Files.isRegularFile(file)) {
             return List.of();
         }
-        List<List<String>> rows = read(file);
+        List<List<String>> rows = CsvFiles.read(file);
         List<String> dangling = new ArrayList<>();
         for (int index = 1; index < rows.size(); index++) {
             List<String> row = rows.get(index);
-            if (isBlank(row) || row.size() < 2) {
+            if (CsvFiles.isBlankRow(row) || row.size() < 2) {
                 continue;
             }
             String value = row.get(1) == null ? "" : row.get(1).trim();
@@ -221,23 +217,10 @@ public class LegacyCategoryGroupsMigrator {
         return dangling;
     }
 
-    private static boolean matchesCurrentHeader(List<String> actual) {
-        if (actual.size() != CURRENT_HEADER.size()) {
-            return false;
-        }
-        for (int index = 0; index < CURRENT_HEADER.size(); index++) {
-            String value = actual.get(index);
-            if (value == null || !CURRENT_HEADER.get(index).equalsIgnoreCase(value.trim())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static StagedFile stage(Path target, List<List<String>> rows) throws IOException {
         Path temp = Files.createTempFile(target.getParent(), target.getFileName() + "-", ".tmp");
         try {
-            write(temp, rows);
+            CsvFiles.write(temp, rows);
         } catch (IOException ex) {
             Files.deleteIfExists(temp);
             throw ex;
@@ -250,7 +233,7 @@ public class LegacyCategoryGroupsMigrator {
         Path temp = Files.createTempFile(directory, MARKER_FILE, ".tmp");
         try {
             Files.writeString(temp, status, StandardCharsets.UTF_8);
-            move(temp, marker);
+            CsvFiles.moveAtomically(temp, marker);
         } catch (IOException ex) {
             Files.deleteIfExists(temp);
             throw ex;
@@ -262,7 +245,7 @@ public class LegacyCategoryGroupsMigrator {
         if (!Files.isRegularFile(file)) {
             return null;
         }
-        List<List<String>> rows = read(file);
+        List<List<String>> rows = CsvFiles.read(file);
         if (rows.isEmpty()) {
             return null;
         }
@@ -271,7 +254,7 @@ public class LegacyCategoryGroupsMigrator {
         remapped.add(rows.get(0));
         for (int index = 1; index < rows.size(); index++) {
             List<String> row = rows.get(index);
-            if (isBlank(row)) {
+            if (CsvFiles.isBlankRow(row)) {
                 continue;
             }
             List<String> copy = new ArrayList<>(row);
@@ -298,65 +281,11 @@ public class LegacyCategoryGroupsMigrator {
         return remapped;
     }
 
-    private static List<List<String>> read(Path file) throws IOException {
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            return CsvUtils.parse(reader);
-        }
-    }
-
-    private static boolean matchesLegacyHeader(List<String> actual) {
-        if (actual.size() != LEGACY_HEADER.size()) {
-            return false;
-        }
-        for (int index = 0; index < LEGACY_HEADER.size(); index++) {
-            String value = actual.get(index);
-            if (value == null || !LEGACY_HEADER.get(index).equalsIgnoreCase(value.trim())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static long parseId(String value, String location) {
         try {
             return Long.parseLong(value.trim());
         } catch (NumberFormatException ex) {
             throw new CsvException(location + ": invalid category id '" + value + "'");
-        }
-    }
-
-    private static List<String> pad(List<String> row) {
-        List<String> padded = new ArrayList<>(LEGACY_HEADER.size());
-        for (int index = 0; index < LEGACY_HEADER.size(); index++) {
-            padded.add(index < row.size() && row.get(index) != null ? row.get(index) : "");
-        }
-        return padded;
-    }
-
-    private static boolean isBlank(List<String> row) {
-        for (String value : row) {
-            if (value != null && !value.isBlank()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static void write(Path file, List<List<String>> rows) throws IOException {
-        try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            for (List<String> row : rows) {
-                CsvUtils.writeRow(writer, row);
-            }
-        }
-    }
-
-    private static void move(Path temp, Path target) throws IOException {
-        try {
-            Files.move(temp, target,
-                    StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException ex) {
-            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

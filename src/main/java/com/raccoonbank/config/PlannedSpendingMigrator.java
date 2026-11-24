@@ -1,13 +1,8 @@
 package com.raccoonbank.config;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import com.raccoonbank.csv.CsvUtils;
+import com.raccoonbank.csv.CsvFiles;
 
 /**
  * Brings planned-spending files up to the current format: the misspelled
@@ -45,11 +40,8 @@ public class PlannedSpendingMigrator {
             return changed;
         }
 
-        List<List<String>> rows;
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            rows = CsvUtils.parse(reader);
-        }
-        if (rows.isEmpty() || !matchesLegacyHeader(rows.get(0))) {
+        List<List<String>> rows = CsvFiles.read(file);
+        if (rows.isEmpty() || !CsvFiles.headerMatches(rows.get(0), LEGACY_HEADER)) {
             return changed;
         }
 
@@ -59,7 +51,7 @@ public class PlannedSpendingMigrator {
         migrated.add(header);
         for (int index = 1; index < rows.size(); index++) {
             List<String> row = rows.get(index);
-            if (isBlank(row)) {
+            if (CsvFiles.isBlankRow(row)) {
                 continue;
             }
             List<String> copy = new ArrayList<>(row);
@@ -72,7 +64,7 @@ public class PlannedSpendingMigrator {
             migrated.add(copy);
         }
 
-        writeAtomically(file, migrated);
+        CsvFiles.writeAtomically(file, migrated);
         log.info("Added {} column to {} (default {})", NEW_COLUMN, CURRENT_FILE, DEFAULT_VALUE);
         return true;
     }
@@ -92,46 +84,4 @@ public class PlannedSpendingMigrator {
         return true;
     }
 
-    private static boolean matchesLegacyHeader(List<String> actual) {
-        if (actual.size() != LEGACY_HEADER.size()) {
-            return false;
-        }
-        for (int index = 0; index < LEGACY_HEADER.size(); index++) {
-            String value = actual.get(index);
-            if (value == null || !LEGACY_HEADER.get(index).equalsIgnoreCase(value.trim())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static boolean isBlank(List<String> row) {
-        for (String value : row) {
-            if (value != null && !value.isBlank()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static void writeAtomically(Path file, List<List<String>> rows) throws IOException {
-        Path temp = Files.createTempFile(file.getParent(), file.getFileName() + "-", ".tmp");
-        try {
-            try (BufferedWriter writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
-                for (List<String> row : rows) {
-                    CsvUtils.writeRow(writer, row);
-                }
-            }
-            try {
-                Files.move(temp, file,
-                        StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException ex) {
-                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (IOException ex) {
-            Files.deleteIfExists(temp);
-            throw ex;
-        }
-    }
 }

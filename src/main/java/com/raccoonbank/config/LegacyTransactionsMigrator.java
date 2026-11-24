@@ -1,13 +1,8 @@
 package com.raccoonbank.config;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -20,7 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.raccoonbank.csv.CsvException;
-import com.raccoonbank.csv.CsvUtils;
+import com.raccoonbank.csv.CsvFiles;
 
 /**
  * Converts ledger files written by the first RaccoonBank version. Those files
@@ -53,11 +48,8 @@ public class LegacyTransactionsMigrator {
             return false;
         }
 
-        List<List<String>> rows;
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            rows = CsvUtils.parse(reader);
-        }
-        if (rows.isEmpty() || !LEGACY_HEADER.equals(rows.get(0))) {
+        List<List<String>> rows = CsvFiles.read(file);
+        if (rows.isEmpty() || !CsvFiles.headerMatches(rows.get(0), LEGACY_HEADER)) {
             return false;
         }
 
@@ -66,10 +58,10 @@ public class LegacyTransactionsMigrator {
         int count = 0;
         for (int index = 1; index < rows.size(); index++) {
             List<String> row = rows.get(index);
-            if (isBlank(row)) {
+            if (CsvFiles.isBlankRow(row)) {
                 continue;
             }
-            List<String> padded = pad(row);
+            List<String> padded = CsvFiles.padTo(row, LEGACY_HEADER.size());
             String bankDate = isoDate(padded.get(4), index, "BankDate");
             String realDate = isoDate(padded.get(5), index, "RealDate");
             if (realDate.isEmpty()) {
@@ -88,31 +80,10 @@ public class LegacyTransactionsMigrator {
             count++;
         }
 
-        writeAtomically(file, migrated);
+        CsvFiles.writeAtomically(file, migrated);
         log.info("Migrated {} legacy transactions in {} to the current CSV format",
                 count, file);
         return true;
-    }
-
-    private static void writeAtomically(Path file, List<List<String>> rows) throws IOException {
-        Path temp = Files.createTempFile(file.getParent(), "transactions-", ".csv.tmp");
-        try {
-            try (BufferedWriter writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
-                for (List<String> row : rows) {
-                    CsvUtils.writeRow(writer, row);
-                }
-            }
-            try {
-                Files.move(temp, file,
-                        StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException ex) {
-                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (IOException ex) {
-            Files.deleteIfExists(temp);
-            throw ex;
-        }
     }
 
     static String isoDate(String value, int record, String field) {
@@ -132,22 +103,5 @@ public class LegacyTransactionsMigrator {
             throw new CsvException("transactions.csv record " + record
                     + ": invalid " + field + " date '" + value + "'");
         }
-    }
-
-    private static List<String> pad(List<String> row) {
-        List<String> padded = new ArrayList<>(LEGACY_HEADER.size());
-        for (int index = 0; index < LEGACY_HEADER.size(); index++) {
-            padded.add(index < row.size() && row.get(index) != null ? row.get(index) : "");
-        }
-        return padded;
-    }
-
-    private static boolean isBlank(List<String> row) {
-        for (String value : row) {
-            if (value != null && !value.isBlank()) {
-                return false;
-            }
-        }
-        return true;
     }
 }

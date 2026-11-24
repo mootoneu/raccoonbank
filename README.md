@@ -241,7 +241,8 @@ with `GroupId`, `SubId` and `GroupName`, and every category id is multiplied by 
 
 The same migration multiplies the `Category_Id` values in `transactions.csv` and
 `defaultcategories.csv`, so existing transactions and rules keep pointing at the same category.
-Blank ids stay blank and files already in the current format are left untouched.
+Blank ids stay blank and files already in the current format are left untouched. All migrations
+compare headers ignoring case and surrounding whitespace and share the same CSV file helpers.
 
 All three files are staged in temporary files first and then moved into place in a fixed order
 (`transactions.csv`, `defaultcategories.csv`, `categories.csv`). The migration writes a marker
