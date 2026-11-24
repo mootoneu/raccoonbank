@@ -9,10 +9,8 @@ import {
     normalizeReccuringTitle, reccuringSpent, toNumber, toast
 } from './utils.js';
 
-function findReccuring(title) {
-    const key = normalizeReccuringTitle(title).toLowerCase();
-    return state.reccuringCosts.find(cost =>
-        normalizeReccuringTitle(cost.title).toLowerCase() === key);
+function findReccuring(id) {
+    return state.reccuringCosts.find(cost => Number(cost.id) === Number(id));
 }
 
 /* --------------------------------------------------------------------------
@@ -44,12 +42,12 @@ function renderReccuringRow(cost) {
         + '<td class="align-right"><span class="amount ' + (spent < 0 ? 'negative' : 'positive') + '">'
             + esc(money.format(spent)) + '</span></td>'
         + '<td class="col-action"><div class="reccuring-actions">'
-            + '<button type="button" class="icon-btn reccuring-edit" data-title="' + esc(title) + '"'
+            + '<button type="button" class="icon-btn reccuring-edit" data-id="' + Number(cost.id) + '"'
             + ' aria-label="Edit ' + esc(title) + '" title="Edit recurring cost">'
             + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"'
             + ' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"'
             + ' stroke-linecap="round"/></svg></button>'
-            + '<button type="button" class="icon-btn reccuring-delete" data-title="' + esc(title) + '"'
+            + '<button type="button" class="icon-btn reccuring-delete" data-id="' + Number(cost.id) + '"'
             + ' aria-label="Delete ' + esc(title) + '" title="Delete recurring cost">'
             + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2m-8 0 1 13h8l1-13"'
             + ' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"'
@@ -104,12 +102,12 @@ function renderReccuringCategoryOptions() {
    Form actions
    -------------------------------------------------------------------------- */
 
-function startReccuringEdit(title) {
-    const cost = findReccuring(title);
+function startReccuringEdit(id) {
+    const cost = findReccuring(id);
     if (!cost) {
         return;
     }
-    state.editingReccuring = cost.title;
+    state.editingReccuring = Number(cost.id);
     $('#reccuring-day').val(cost.day).removeClass('is-invalid');
     $('#reccuring-title').val(cost.title).removeClass('is-invalid');
     $('#reccuring-amount').val(toNumber(cost.amount)).removeClass('is-invalid');
@@ -177,8 +175,8 @@ async function submitReccuring(event) {
         return;
     }
 
-    const originalTitle = state.editingReccuring;
-    const editing = originalTitle !== null && originalTitle !== undefined;
+    const editingId = state.editingReccuring;
+    const editing = editingId !== null && editingId !== undefined;
     const payload = {
         day: day,
         title: title,
@@ -189,7 +187,7 @@ async function submitReccuring(event) {
     try {
         await $.ajax({
             url: editing
-                ? '/api/reccuring-costs?title=' + encodeURIComponent(originalTitle)
+                ? '/api/reccuring-costs/' + encodeURIComponent(editingId)
                 : '/api/reccuring-costs',
             method: editing ? 'PUT' : 'POST',
             contentType: 'application/json',
@@ -209,8 +207,8 @@ async function submitReccuring(event) {
     }
 }
 
-async function deleteReccuring(title) {
-    const cost = findReccuring(title);
+async function deleteReccuring(id) {
+    const cost = findReccuring(id);
     if (!cost) {
         return;
     }
@@ -220,12 +218,11 @@ async function deleteReccuring(title) {
     }
     try {
         await $.ajax({
-            url: '/api/reccuring-costs?title=' + encodeURIComponent(cost.title),
+            url: '/api/reccuring-costs/' + encodeURIComponent(cost.id),
             method: 'DELETE'
         });
         toast('Recurring cost “' + cost.title + '” deleted.', 'success');
-        if (normalizeReccuringTitle(state.editingReccuring).toLowerCase()
-            === normalizeReccuringTitle(cost.title).toLowerCase()) {
+        if (state.editingReccuring === Number(cost.id)) {
             resetReccuringForm();
         }
         await refreshReccuring();
@@ -247,10 +244,10 @@ export function initReccuringView() {
     });
     $('#reccuring-body')
         .on('click', '.reccuring-edit', function () {
-            startReccuringEdit(this.getAttribute('data-title'));
+            startReccuringEdit(Number(this.getAttribute('data-id')));
         })
         .on('click', '.reccuring-delete', function () {
-            deleteReccuring(this.getAttribute('data-title'));
+            deleteReccuring(Number(this.getAttribute('data-id')));
         });
 }
 

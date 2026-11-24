@@ -12,7 +12,7 @@ import com.raccoonbank.domain.ReccuringCosts;
 public class ReccuringCostsRepository extends AbstractCsvRepository<ReccuringCosts> {
 
     private static final List<String> HEADER = List.of(
-            "Day", "Title", "Amount", "Category_Id");
+            "Id", "Day", "Title", "Amount", "Category_Id");
 
     public ReccuringCostsRepository(RaccoonbankProperties properties) {
         super(properties.dataPath(), "reccuringcosts.csv", HEADER);
@@ -21,15 +21,17 @@ public class ReccuringCostsRepository extends AbstractCsvRepository<ReccuringCos
     @Override
     protected ReccuringCosts fromRow(List<String> row) {
         return new ReccuringCosts(
-                (int) requiredLong(row, 0, "Day"),
-                requiredText(row, 1, "Title"),
-                requiredDecimal(row, 2, "Amount"),
-                optionalLong(row, 3, 0));
+                requiredLong(row, 0, "Id"),
+                (int) requiredLong(row, 1, "Day"),
+                requiredText(row, 2, "Title"),
+                requiredDecimal(row, 3, "Amount"),
+                optionalLong(row, 4, 0));
     }
 
     @Override
     protected List<String> toRow(ReccuringCosts value) {
         return List.of(
+                Long.toString(value.id()),
                 Integer.toString(value.day()),
                 value.title(),
                 value.amount() == null ? "" : value.amount().toPlainString(),

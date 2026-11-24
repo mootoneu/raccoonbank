@@ -33,6 +33,7 @@ public class DataInitializer implements ApplicationRunner {
     private final LegacyDefaultCategoriesMigrator legacyDefaultCategoriesMigrator;
     private final LegacyCategoryGroupsMigrator legacyCategoryGroupsMigrator;
     private final PlannedSpendingMigrator plannedSpendingSpentMigrator;
+    private final ReccuringCostsIdMigrator reccuringCostsIdMigrator;
 
     public DataInitializer(
             RaccoonbankProperties properties,
@@ -40,13 +41,15 @@ public class DataInitializer implements ApplicationRunner {
             LegacyTransactionsMigrator legacyMigrator,
             LegacyDefaultCategoriesMigrator legacyDefaultCategoriesMigrator,
             LegacyCategoryGroupsMigrator legacyCategoryGroupsMigrator,
-            PlannedSpendingMigrator plannedSpendingSpentMigrator) {
+            PlannedSpendingMigrator plannedSpendingSpentMigrator,
+            ReccuringCostsIdMigrator reccuringCostsIdMigrator) {
         this.properties = properties;
         this.backupService = backupService;
         this.legacyMigrator = legacyMigrator;
         this.legacyDefaultCategoriesMigrator = legacyDefaultCategoriesMigrator;
         this.legacyCategoryGroupsMigrator = legacyCategoryGroupsMigrator;
         this.plannedSpendingSpentMigrator = plannedSpendingSpentMigrator;
+        this.reccuringCostsIdMigrator = reccuringCostsIdMigrator;
     }
 
     @Override
@@ -59,6 +62,7 @@ public class DataInitializer implements ApplicationRunner {
         legacyDefaultCategoriesMigrator.migrate(directory);
         legacyCategoryGroupsMigrator.migrate(directory);
         plannedSpendingSpentMigrator.migrate(directory);
+        reccuringCostsIdMigrator.migrate(directory);
 
         for (String fileName : FILES) {
             Path target = directory.resolve(fileName);

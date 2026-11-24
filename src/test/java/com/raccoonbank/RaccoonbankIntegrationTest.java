@@ -227,13 +227,13 @@ class RaccoonbankIntegrationTest {
         String updateBody = "{\"day\":15,\"title\":\"" + renamed
                 + "\",\"amount\":-100.00,\"categoryId\":10}";
         HttpResponse<String> update = sendJson("PUT",
-                "/api/reccuring-costs/" + title, updateBody);
+                "/api/reccuring-costs/" + created.get("id").asLong(), updateBody);
         assertEquals(200, update.statusCode(), update.body());
         assertEquals(15, json(update).get("day").asInt());
         assertEquals(renamed, json(update).get("title").asText());
 
         HttpResponse<String> delete = sendJson("DELETE",
-                "/api/reccuring-costs/" + renamed, null);
+                "/api/reccuring-costs/" + created.get("id").asLong(), null);
         assertEquals(204, delete.statusCode(), delete.body());
 
         for (JsonNode cost : json(get("/api/reccuring-costs"))) {
@@ -255,7 +255,6 @@ class RaccoonbankIntegrationTest {
         assertEquals(0, created.get("amount").decimalValue()
                 .compareTo(new java.math.BigDecimal("79.97")));
         assertTrue(created.get("isSpent").asBoolean(), "the planned spending must be marked spent");
-        int index = created.get("index").asInt();
 
         boolean listed = false;
         for (JsonNode spending : json(get("/api/planned-spending"))) {
@@ -268,7 +267,7 @@ class RaccoonbankIntegrationTest {
         String updateBody = "{\"dueDate\":\"2026-12-01\",\"title\":\"" + title
                 + "-RENAMED\",\"amount\":85.00,\"categoryId\":null,\"isSpent\":false}";
         HttpResponse<String> update = sendJson("PUT",
-                "/api/planned-spending?index=" + index, updateBody);
+                "/api/planned-spending/" + created.get("id").asLong(), updateBody);
         assertEquals(200, update.statusCode(), update.body());
         assertEquals("2026-12-01", json(update).get("dueDate").asText());
         assertEquals(title + "-RENAMED", json(update).get("title").asText());
@@ -276,7 +275,7 @@ class RaccoonbankIntegrationTest {
         assertFalse(json(update).get("isSpent").asBoolean());
 
         HttpResponse<String> delete = sendJson("DELETE",
-                "/api/planned-spending?index=" + json(update).get("index").asInt(), null);
+                "/api/planned-spending/" + created.get("id").asLong(), null);
         assertEquals(204, delete.statusCode(), delete.body());
 
         for (JsonNode spending : json(get("/api/planned-spending"))) {

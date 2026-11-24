@@ -170,8 +170,9 @@ The spent amount is the sum of `Transactions.Amount` for transactions whose bank
 the current month and whose title matches the recurring cost's title. Titles are compared
 trimmed, with repeated spaces collapsed and ignoring case.
 
-Use the form to add a cost, the pencil button to edit it, or the bin button to delete it. A
-title must be unique among recurring costs because it is what links a cost to its transactions.
+Use the form to add a cost, the pencil button to edit it, or the bin button to delete it. Each
+cost has a stable `Id`, so renaming it no longer changes what identifies the row. Titles must
+still be unique because the title is what links a cost to its matching transactions.
 
 On first launch the `data/` directory is created next to the working directory and populated
 from `src/main/resources/seed/`:
@@ -240,7 +241,12 @@ with `GroupId`, `SubId` and `GroupName`, and every category id is multiplied by 
 43,Ordinateur,#32bdbc   ->   430,4,30,Loisir,Ordinateur,#32bdbc
 ```
 
-The same migration multiplies the `Category_Id` values in `transactions.csv` and
+Recurring costs and planned items written before rows had stable identifiers are also upgraded
+at startup: a sequential `Id` is prepended to each existing row (`planned_spending.csv` also gets
+`IsSpent` first if it is missing). After that, edits and deletes use the id, so renaming a cost or
+changing a due date cannot make an update hit the wrong row.
+
+The same category migration multiplies the `Category_Id` values in `transactions.csv` and
 `defaultcategories.csv`, so existing transactions and rules keep pointing at the same category.
 Blank ids stay blank and files already in the current format are left untouched. All migrations
 compare headers ignoring case and surrounding whitespace and share the same CSV file helpers.
@@ -255,7 +261,7 @@ category id.
 ## Build and test
 
 ```bash
-mvnw.cmd test          # 113 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
+mvnw.cmd test          # 117 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
 node --test src/test/js/*.test.mjs   # 3 Node tests for the expression parser
 mvnw.cmd package       # executable jar in target/
 java -jar target/raccoonbank-1.0.0.jar
@@ -307,24 +313,26 @@ match, the longest one wins. If none match, the category is `0` (Uncategorized).
 ### `reccuringcosts.csv`
 
 ```csv
-Day,Title,Amount,Category_Id
-5,RENT,-800.00,100
+Id,Day,Title,Amount,Category_Id
+1,5,RENT,-800.00,100
 ```
 
-`Day` is the typical day of the month (`1`–`31`), `Title` is matched against transaction titles
-and must be unique (ignoring case), `Amount` is the expected amount and `Category_Id` refers to
-`categories.csv`. Amounts can be negative like their matching expenses.
+`Id` is a stable identifier assigned when the row is created. `Day` is the typical day of the
+month (`1`–`31`), `Title` is matched against transaction titles and must be unique (ignoring
+case), `Amount` is the expected amount and `Category_Id` refers to `categories.csv`. Amounts can
+be negative like their matching expenses. Files without the `Id` column are upgraded at startup.
 
 ### `planned_spending.csv`
 
 ```csv
-DueDate,Title,Amount,Category_Id,IsSpent
-2026-11-27,Lego sets,79.97,490,false
+Id,DueDate,Title,Amount,Category_Id,IsSpent
+1,2026-11-27,Lego sets,79.97,490,false
 ```
 
-`DueDate` and `Category_Id` are optional, `Title` and `Amount` are required. `IsSpent` is
-`true` or `false` (blank counts as `false`); it only affects the card's visual highlight for now.
-Files written before this column existed are upgraded automatically at startup.
+`Id` is a stable identifier assigned when the row is created; edits and deletions use it, not the
+item's position in the sorted list. `DueDate` and `Category_Id` are optional, `Title` and `Amount`
+are required. `IsSpent` is `true` or `false` (blank counts as `false`); it only affects the card's
+visual highlight for now. Files missing `IsSpent` or `Id` are upgraded automatically at startup.
 
 ## OFX mapping
 
@@ -364,14 +372,12 @@ contain any text, not only digits.
 | `POST` | `/api/default-categories` | Create a rule from `{"categoryId": n, "pattern": "TITLE", "description": "optional note"}` |
 | `GET` | `/api/planned-spending` | List planned items with their position in the displayed order |
 | `POST` | `/api/planned-spending` | Create an item from `{"dueDate": "2026-11-27", "title": "Lego", "amount": 79.97, "categoryId": 490, "isSpent": false}` |
-| `PUT` | `/api/planned-spending?index=n` | Update the item at position `n` in the sorted list |
-| `DELETE` | `/api/planned-spending?index=n` | Delete the item at position `n` in the sorted list |
+| `PUT` | `/api/planned-spending/{id}` | Update the item identified by its stable id |
+| `DELETE` | `/api/planned-spending/{id}` | Delete the item identified by its stable id |
 | `GET` | `/api/reccuring-costs` | List recurring costs |
 | `POST` | `/api/reccuring-costs` | Create a cost from `{"day": 5, "title": "RENT", "amount": -800.00, "categoryId": 100}` |
-| `PUT` | `/api/reccuring-costs/{title}` | Update the cost identified by its current title |
-| `PUT` | `/api/reccuring-costs?title=...` | The same update with the title in the query string (titles containing `/`) |
-| `DELETE` | `/api/reccuring-costs/{title}` | Delete the cost identified by its title |
-| `DELETE` | `/api/reccuring-costs?title=...` | The same delete with the title in the query string |
+| `PUT` | `/api/reccuring-costs/{id}` | Update the cost identified by its stable id |
+| `DELETE` | `/api/reccuring-costs/{id}` | Delete the cost identified by its stable id |
 
 Example preview response:
 

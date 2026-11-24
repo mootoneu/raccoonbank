@@ -74,4 +74,16 @@ the Recurring/To-spend card semantics, and the number of CSV files in `index.htm
 REST table from the controllers (transaction edits, bulk category update, category CRUD, planned
 spending and the query-string recurring endpoints), removed the fake PID from `raccoonbank.cmd`,
 and noted the shared editor code in the `utils.js` module row. Added `docs/checklist.md` and
-linked it from the README.
+linked it from the README. (The REST table was updated again in F-09 when the recurring and
+planned endpoints changed.)
+
+## F-09 — Recurring and planned rows are not keyed by stable ids (Medium)
+
+Added an `Id` column to `reccuringcosts.csv` and `planned_spending.csv` through startup migrations
+(`ReccuringCostsIdMigrator` and an extended `PlannedSpendingMigrator`) and updated the seed headers.
+Services allocate ids on create and key `update`/`delete` by id; the controllers now expose
+`PUT`/`DELETE /api/reccuring-costs/{id}` and `/api/planned-spending/{id}`, and the duplicate
+query-string title endpoints are gone. The frontend uses ids for both editors while the planned
+list still returns its sorted display index. Added migrator tests and updated the service,
+category and HTTP integration tests. A browser smoke test created, renamed and deleted a
+recurring cost and a planned item; the ids stayed stable and no console errors occurred.

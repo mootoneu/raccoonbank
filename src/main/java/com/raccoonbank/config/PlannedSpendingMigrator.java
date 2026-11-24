@@ -14,9 +14,9 @@ import com.raccoonbank.csv.CsvFiles;
 
 /**
  * Brings planned-spending files up to the current format: the misspelled
- * {@code panned_spending.csv} name is renamed and the {@code IsSpent} column is
- * added when missing. Files already using the current name and header are left
- * untouched.
+ * {@code panned_spending.csv} name is renamed, the {@code IsSpent} column is
+ * added when missing, and a stable {@code Id} column is prepended. Files
+ * already using the current name and header are left untouched.
  */
 @Component
 public class PlannedSpendingMigrator {
@@ -24,6 +24,10 @@ public class PlannedSpendingMigrator {
     static final String LEGACY_FILE = "panned_spending.csv";
     static final String CURRENT_FILE = "planned_spending.csv";
     static final List<String> LEGACY_HEADER = List.of("DueDate", "Title", "Amount", "Category_Id");
+    static final List<String> WITH_SPENT_HEADER = List.of(
+            "DueDate", "Title", "Amount", "Category_Id", "IsSpent");
+    static final List<String> CURRENT_HEADER = List.of(
+            "Id", "DueDate", "Title", "Amount", "Category_Id", "IsSpent");
     static final String NEW_COLUMN = "IsSpent";
     static final String DEFAULT_VALUE = "false";
 
@@ -41,14 +45,26 @@ public class PlannedSpendingMigrator {
         }
 
         List<List<String>> rows = CsvFiles.read(file);
-        if (rows.isEmpty() || !CsvFiles.headerMatches(rows.get(0), LEGACY_HEADER)) {
+        if (rows.isEmpty()) {
+            return changed;
+        }
+        boolean needsSpent = CsvFiles.headerMatches(rows.get(0), LEGACY_HEADER);
+        boolean needsId = needsSpent || CsvFiles.headerMatches(rows.get(0), WITH_SPENT_HEADER);
+        if (!needsId) {
             return changed;
         }
 
-        List<String> header = new ArrayList<>(rows.get(0));
-        header.add(NEW_COLUMN);
         List<List<String>> migrated = new ArrayList<>(rows.size());
-        migrated.add(header);
+        List<String> header = new ArrayList<>(rows.get(0));
+        if (needsSpent) {
+            header.add(NEW_COLUMN);
+        }
+        List<String> newHeader = new ArrayList<>();
+        newHeader.add("Id");
+        newHeader.addAll(header);
+        migrated.add(newHeader);
+
+        long nextId = 1;
         for (int index = 1; index < rows.size(); index++) {
             List<String> row = rows.get(index);
             if (CsvFiles.isBlankRow(row)) {
@@ -58,14 +74,21 @@ public class PlannedSpendingMigrator {
             while (copy.size() < LEGACY_HEADER.size()) {
                 copy.add("");
             }
-            if (copy.size() == LEGACY_HEADER.size()) {
+            if (needsSpent && copy.size() == LEGACY_HEADER.size()) {
                 copy.add(DEFAULT_VALUE);
             }
+            while (copy.size() < header.size()) {
+                copy.add("");
+            }
+            copy.add(0, Long.toString(nextId++));
             migrated.add(copy);
         }
 
         CsvFiles.writeAtomically(file, migrated);
-        log.info("Added {} column to {} (default {})", NEW_COLUMN, CURRENT_FILE, DEFAULT_VALUE);
+        if (needsSpent) {
+            log.info("Added {} column to {} (default {})", NEW_COLUMN, CURRENT_FILE, DEFAULT_VALUE);
+        }
+        log.info("Added Id column to {} ({} rows)", CURRENT_FILE, nextId - 1);
         return true;
     }
 
@@ -83,5 +106,4 @@ public class PlannedSpendingMigrator {
         log.info("Renamed {} to {}", LEGACY_FILE, CURRENT_FILE);
         return true;
     }
-
 }

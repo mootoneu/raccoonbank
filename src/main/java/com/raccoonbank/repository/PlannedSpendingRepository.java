@@ -15,7 +15,7 @@ import com.raccoonbank.domain.PlannedSpending;
 public class PlannedSpendingRepository extends AbstractCsvRepository<PlannedSpending> {
 
     private static final List<String> HEADER = List.of(
-            "DueDate", "Title", "Amount", "Category_Id", "IsSpent");
+            "Id", "DueDate", "Title", "Amount", "Category_Id", "IsSpent");
 
     public PlannedSpendingRepository(RaccoonbankProperties properties) {
         super(properties.dataPath(), "planned_spending.csv", HEADER);
@@ -24,16 +24,18 @@ public class PlannedSpendingRepository extends AbstractCsvRepository<PlannedSpen
     @Override
     protected PlannedSpending fromRow(List<String> row) {
         return new PlannedSpending(
-                optionalDate(row, 0, "DueDate"),
-                requiredText(row, 1, "Title"),
-                requiredDecimal(row, 2, "Amount"),
-                optionalCategory(row, 3),
-                optionalBoolean(row, 4));
+                requiredLong(row, 0, "Id"),
+                optionalDate(row, 1, "DueDate"),
+                requiredText(row, 2, "Title"),
+                requiredDecimal(row, 3, "Amount"),
+                optionalCategory(row, 4),
+                optionalBoolean(row, 5));
     }
 
     @Override
     protected List<String> toRow(PlannedSpending value) {
         return List.of(
+                Long.toString(value.id()),
                 value.dueDate() == null ? "" : value.dueDate().toString(),
                 value.title(),
                 value.amount() == null ? "" : value.amount().toPlainString(),

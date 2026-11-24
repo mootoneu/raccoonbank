@@ -43,14 +43,14 @@ class ReccuringCostsServiceTest {
         ReccuringCosts created = service.create(
                 5, "  WATER   BILL ", new BigDecimal("42.50"), 110L);
 
-        assertEquals(new ReccuringCosts(5, "WATER BILL", new BigDecimal("42.50"), 110), created);
+        assertEquals(new ReccuringCosts(1, 5, "WATER BILL", new BigDecimal("42.50"), 110), created);
         assertEquals(List.of(created), service.findAll());
 
         Path csv = tempDir.resolve("reccuringcosts.csv");
         List<String> lines = Files.readAllLines(csv, StandardCharsets.UTF_8);
         assertEquals(List.of(
-                "Day,Title,Amount,Category_Id",
-                "5,WATER BILL,42.50,110"), lines);
+                "Id,Day,Title,Amount,Category_Id",
+                "1,5,WATER BILL,42.50,110"), lines);
     }
 
     @Test
@@ -65,20 +65,20 @@ class ReccuringCostsServiceTest {
 
     @Test
     void updatesAndRenamesACost() {
-        service.create(5, "WATER", new BigDecimal("-40"), 110L);
+        ReccuringCosts created = service.create(5, "WATER", new BigDecimal("-40"), 110L);
 
         ReccuringCosts updated = service.update(
-                "water", 7, "WATER BILL", new BigDecimal("-45.25"), 100L);
+                created.id(), 7, "WATER BILL", new BigDecimal("-45.25"), 100L);
 
-        assertEquals(new ReccuringCosts(7, "WATER BILL", new BigDecimal("-45.25"), 100), updated);
+        assertEquals(new ReccuringCosts(created.id(), 7, "WATER BILL", new BigDecimal("-45.25"), 100), updated);
         assertEquals(List.of(updated), service.findAll());
     }
 
     @Test
     void deletesACost() {
-        service.create(5, "WATER", new BigDecimal("-40"), 110L);
+        ReccuringCosts created = service.create(5, "WATER", new BigDecimal("-40"), 110L);
 
-        service.delete("water");
+        service.delete(created.id());
 
         assertTrue(service.findAll().isEmpty());
     }
@@ -106,8 +106,8 @@ class ReccuringCostsServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> service.create(5, "WATER", new BigDecimal("-40"), 0L));
         assertThrows(IllegalArgumentException.class,
-                () -> service.update("UNKNOWN", 5, "WATER", BigDecimal.ONE, 110L));
+                () -> service.update(999, 5, "WATER", BigDecimal.ONE, 110L));
         assertThrows(IllegalArgumentException.class,
-                () -> service.delete("UNKNOWN"));
+                () -> service.delete(999));
     }
 }

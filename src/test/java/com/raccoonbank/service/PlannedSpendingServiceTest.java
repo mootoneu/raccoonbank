@@ -45,13 +45,13 @@ class PlannedSpendingServiceTest {
     @Test
     void readsOptionalDueDateAndCategory() {
         repository.appendAll(List.of(
-                new PlannedSpending(LocalDate.of(2026, 11, 27), "Lego sets",
+                new PlannedSpending(1, LocalDate.of(2026, 11, 27), "Lego sets",
                         new BigDecimal("79.97"), 490L, false),
-                new PlannedSpending(null, "Floki vaccin", new BigDecimal("300"), null, false)));
+                new PlannedSpending(2, null, "Floki vaccin", new BigDecimal("300"), null, false)));
 
         List<Entry> all = service.findAll();
 
-        assertEquals(new PlannedSpending(LocalDate.of(2026, 11, 27), "Lego sets",
+        assertEquals(new PlannedSpending(1, LocalDate.of(2026, 11, 27), "Lego sets",
                 new BigDecimal("79.97"), 490L, false), all.get(0).spending());
         assertNull(all.get(1).spending().dueDate());
         assertNull(all.get(1).spending().categoryId());
@@ -67,6 +67,8 @@ class PlannedSpendingServiceTest {
                 service.findAll().stream().map(entry -> entry.spending().title()).toList());
         assertEquals(List.of(0, 1, 2),
                 service.findAll().stream().map(Entry::index).toList());
+        assertEquals(List.of(3L, 1L, 2L),
+                service.findAll().stream().map(entry -> entry.spending().id()).toList());
     }
 
     @Test
@@ -74,12 +76,12 @@ class PlannedSpendingServiceTest {
         Entry created = service.create(
                 LocalDate.of(2026, 11, 27), "  Lego   sets ", new BigDecimal("79.97"), 490L, false);
 
-        assertEquals(new PlannedSpending(LocalDate.of(2026, 11, 27), "Lego sets",
+        assertEquals(new PlannedSpending(1, LocalDate.of(2026, 11, 27), "Lego sets",
                 new BigDecimal("79.97"), 490L, false), created.spending());
         assertEquals(0, created.index());
         assertEquals(List.of(
-                "DueDate,Title,Amount,Category_Id,IsSpent",
-                "2026-11-27,Lego sets,79.97,490,false"),
+                "Id,DueDate,Title,Amount,Category_Id,IsSpent",
+                "1,2026-11-27,Lego sets,79.97,490,false"),
                 Files.readAllLines(tempDir.resolve("planned_spending.csv"), StandardCharsets.UTF_8));
     }
 
@@ -88,45 +90,45 @@ class PlannedSpendingServiceTest {
         service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
 
         assertEquals(List.of(
-                "DueDate,Title,Amount,Category_Id,IsSpent",
-                ",Floki vaccin,300,,false"),
+                "Id,DueDate,Title,Amount,Category_Id,IsSpent",
+                "1,,Floki vaccin,300,,false"),
                 Files.readAllLines(tempDir.resolve("planned_spending.csv"), StandardCharsets.UTF_8));
     }
 
     @Test
-    void updatesTheRowAtTheGivenDisplayIndex() {
-        service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L, false);
-        service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
-        int index = service.findAll().get(1).index();
+    void updatesTheItemIdentifiedByIdEvenWhenSortingChanges() {
+        Entry lego = service.create(
+                LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L, false);
+        Entry floki = service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
+        assertEquals(1, service.findAll().stream()
+                .filter(entry -> entry.spending().id() == floki.spending().id())
+                .findFirst().orElseThrow().index());
 
-        Entry updated = service.update(index, LocalDate.of(2026, 12, 1), "Floki vaccin",
-                new BigDecimal("350.50"), 510L, true);
+        Entry updated = service.update(floki.spending().id(), LocalDate.of(2026, 12, 1),
+                "Floki vaccin", new BigDecimal("350.50"), 510L, true);
 
-        assertEquals(new PlannedSpending(LocalDate.of(2026, 12, 1), "Floki vaccin",
-                new BigDecimal("350.50"), 510L, true), updated.spending());
-        assertEquals(0, service.findAll().get(0).index());
-        assertTrue(service.findAll().stream()
-                .anyMatch(entry -> entry.spending().title().equals("Floki vaccin")
-                        && entry.spending().dueDate().equals(LocalDate.of(2026, 12, 1))));
+        assertEquals(new PlannedSpending(floki.spending().id(), LocalDate.of(2026, 12, 1),
+                "Floki vaccin", new BigDecimal("350.50"), 510L, true), updated.spending());
+        assertEquals(lego.spending().id(), service.findAll().get(0).spending().id());
+        assertEquals(floki.spending().id(), service.findAll().get(1).spending().id());
     }
 
     @Test
-    void deletesTheRowAtTheGivenDisplayIndex() {
+    void deletesTheItemIdentifiedById() {
         service.create(LocalDate.of(2026, 11, 27), "Lego sets", new BigDecimal("79.97"), 490L, false);
-        service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
-        int index = service.findAll().get(1).index();
+        Entry floki = service.create(null, "Floki vaccin", new BigDecimal("300"), null, false);
 
-        service.delete(index);
+        service.delete(floki.spending().id());
 
         assertEquals(1, service.findAll().size());
         assertEquals("Lego sets", service.findAll().get(0).spending().title());
     }
 
     @Test
-    void rejectsUnknownIndices() {
-        assertThrows(IllegalArgumentException.class, () -> service.delete(0));
+    void rejectsUnknownIds() {
+        assertThrows(IllegalArgumentException.class, () -> service.delete(999));
         assertThrows(IllegalArgumentException.class,
-                () -> service.update(0, null, "TV", new BigDecimal("1"), null, false));
+                () -> service.update(999, null, "TV", new BigDecimal("1"), null, false));
     }
 
     @Test
@@ -145,9 +147,8 @@ class PlannedSpendingServiceTest {
 
         assertTrue(service.findAll().get(0).spending().isSpent());
         assertEquals(List.of(
-                "DueDate,Title,Amount,Category_Id,IsSpent",
-                ",Already paid,25,,true"),
+                "Id,DueDate,Title,Amount,Category_Id,IsSpent",
+                "1,,Already paid,25,,true"),
                 Files.readAllLines(tempDir.resolve("planned_spending.csv"), StandardCharsets.UTF_8));
     }
-
 }

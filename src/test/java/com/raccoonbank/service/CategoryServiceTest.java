@@ -60,9 +60,9 @@ class CategoryServiceTest {
         defaultCategoryRepository.appendAll(List.of(
                 new DefaultCategory(1, 110, "VEOLIA", "")));
         reccuringCostsRepository.appendAll(List.of(
-                new ReccuringCosts(5, "EAU", new BigDecimal("-12.50"), 110)));
+                new ReccuringCosts(1, 5, "EAU", new BigDecimal("-12.50"), 110)));
         plannedSpendingRepository.appendAll(List.of(
-                new PlannedSpending(LocalDate.of(2026, 11, 27), "Lego sets",
+                new PlannedSpending(1, LocalDate.of(2026, 11, 27), "Lego sets",
                         new BigDecimal("79.97"), 110L, false)));
 
         service = new CategoryService(

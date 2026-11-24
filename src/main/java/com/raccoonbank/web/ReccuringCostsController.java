@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.raccoonbank.domain.ReccuringCosts;
@@ -40,35 +39,17 @@ public class ReccuringCostsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @PutMapping("/{title}")
+    @PutMapping("/{id}")
     public ReccuringCosts update(
-            @PathVariable("title") String title,
+            @PathVariable("id") long id,
             @RequestBody ReccuringCostsRequest request) {
         return service.update(
-                title, request.day(), request.title(), request.amount(), request.categoryId());
+                id, request.day(), request.title(), request.amount(), request.categoryId());
     }
 
-    /**
-     * Same as {@link #update(String, ReccuringCostsRequest)}, but takes the
-     * current title from the query string so titles containing slashes work.
-     */
-    @PutMapping
-    public ReccuringCosts updateByQuery(
-            @RequestParam("title") String title,
-            @RequestBody ReccuringCostsRequest request) {
-        return service.update(
-                title, request.day(), request.title(), request.amount(), request.categoryId());
-    }
-
-    @DeleteMapping("/{title}")
-    public ResponseEntity<Void> delete(@PathVariable("title") String title) {
-        service.delete(title);
-        return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping
-    public ResponseEntity<Void> deleteByQuery(@RequestParam("title") String title) {
-        service.delete(title);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") long id) {
+        service.delete(id);
         return ResponseEntity.noContent().build();
     }
 

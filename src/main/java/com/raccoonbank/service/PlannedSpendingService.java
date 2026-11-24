@@ -16,9 +16,10 @@ import com.raccoonbank.repository.CategoryRepository;
 import com.raccoonbank.repository.PlannedSpendingRepository;
 
 /**
- * Keeps the planned spending list in due-date order. Rows are identified by
- * their position in that order; the position of a row in the CSV file is kept
- * separately so edits and deletions always target the right record.
+ * Keeps the planned spending list in due-date order. Rows are identified by a
+ * stable id; the position of a row in the CSV file is kept separately so edits
+ * and deletions always target the right record. The displayed index is only a
+ * presentation detail returned to the frontend.
  */
 @Service
 public class PlannedSpendingService {
@@ -61,53 +62,58 @@ public class PlannedSpendingService {
 
     private Entry createLocked(
             LocalDate dueDate, String title, BigDecimal amount, Long categoryId, boolean isSpent) {
-        PlannedSpending created = validate(dueDate, title, amount, categoryId, isSpent);
-        int rowIndex = repository.findAll().size();
+        PlannedSpending draft = validate(dueDate, title, amount, categoryId, isSpent);
+        List<PlannedSpending> all = repository.findAll();
+        long nextId = all.stream().mapToLong(PlannedSpending::id).max().orElse(0L) + 1;
+        PlannedSpending created = new PlannedSpending(
+                nextId, draft.dueDate(), draft.title(), draft.amount(),
+                draft.categoryId(), draft.isSpent());
+        int rowIndex = all.size();
         repository.appendAll(List.of(created));
         return entryForRow(rowIndex);
     }
 
     public Entry update(
-            int index, LocalDate dueDate, String title, BigDecimal amount, Long categoryId,
+            long id, LocalDate dueDate, String title, BigDecimal amount, Long categoryId,
             boolean isSpent) {
-        return ledgerLock.call(() -> updateLocked(index, dueDate, title, amount, categoryId, isSpent));
+        return ledgerLock.call(() -> updateLocked(id, dueDate, title, amount, categoryId, isSpent));
     }
 
     private Entry updateLocked(
-            int index, LocalDate dueDate, String title, BigDecimal amount, Long categoryId,
+            long id, LocalDate dueDate, String title, BigDecimal amount, Long categoryId,
             boolean isSpent) {
-        Entry current = entryAt(index);
-        PlannedSpending updated = validate(dueDate, title, amount, categoryId, isSpent);
+        Entry current = entryById(id);
+        PlannedSpending draft = validate(dueDate, title, amount, categoryId, isSpent);
 
         Map<String, String> values = new LinkedHashMap<>();
-        values.put("DueDate", updated.dueDate() == null ? "" : updated.dueDate().toString());
-        values.put("Title", updated.title());
-        values.put("Amount", updated.amount().toPlainString());
-        values.put("Category_Id", updated.categoryId() == null ? "" : Long.toString(updated.categoryId()));
-        values.put("IsSpent", Boolean.toString(updated.isSpent()));
+        values.put("DueDate", draft.dueDate() == null ? "" : draft.dueDate().toString());
+        values.put("Title", draft.title());
+        values.put("Amount", draft.amount().toPlainString());
+        values.put("Category_Id", draft.categoryId() == null ? "" : Long.toString(draft.categoryId()));
+        values.put("IsSpent", Boolean.toString(draft.isSpent()));
         if (!repository.updateRowAt(current.rowIndex(), values)) {
-            throw new IllegalArgumentException("Unknown planned spending (index " + index + ").");
+            throw new IllegalArgumentException("Unknown planned spending (id " + id + ").");
         }
         return entryForRow(current.rowIndex());
     }
 
-    public void delete(int index) {
-        ledgerLock.run(() -> deleteLocked(index));
+    public void delete(long id) {
+        ledgerLock.run(() -> deleteLocked(id));
     }
 
-    private void deleteLocked(int index) {
-        Entry current = entryAt(index);
+    private void deleteLocked(long id) {
+        Entry current = entryById(id);
         if (!repository.deleteRowAt(current.rowIndex())) {
-            throw new IllegalArgumentException("Unknown planned spending (index " + index + ").");
+            throw new IllegalArgumentException("Unknown planned spending (id " + id + ").");
         }
     }
 
-    private Entry entryAt(int index) {
-        List<Entry> all = entries();
-        if (index < 0 || index >= all.size()) {
-            throw new IllegalArgumentException("Unknown planned spending (index " + index + ").");
-        }
-        return all.get(index);
+    private Entry entryById(long id) {
+        return entries().stream()
+                .filter(entry -> entry.spending().id() == id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Unknown planned spending (id " + id + ")."));
     }
 
     private Entry entryForRow(int rowIndex) {
@@ -139,7 +145,7 @@ public class PlannedSpendingService {
         if (amount == null) {
             throw new IllegalArgumentException("An expected amount is required.");
         }
-        return new PlannedSpending(dueDate, label, amount, requireCategory(categoryId), isSpent);
+        return new PlannedSpending(0L, dueDate, label, amount, requireCategory(categoryId), isSpent);
     }
 
     private Long requireCategory(Long categoryId) {

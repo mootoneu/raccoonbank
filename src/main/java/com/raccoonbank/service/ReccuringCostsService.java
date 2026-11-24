@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
@@ -38,8 +39,8 @@ public class ReccuringCostsService {
     }
 
     /**
-     * Adds an expected recurring cost. Titles are unique (ignoring case) because
-     * the title is what links a cost to its saved transactions.
+     * Adds an expected recurring cost with a fresh, stable id. Titles are unique
+     * (ignoring case) because the title links a cost to its saved transactions.
      */
     public ReccuringCosts create(int day, String title, BigDecimal amount, Long categoryId) {
         return ledgerLock.call(() -> createLocked(day, title, amount, categoryId));
@@ -56,23 +57,23 @@ public class ReccuringCostsService {
             throw new IllegalArgumentException("A recurring cost titled \"" + label + "\" already exists.");
         }
 
-        ReccuringCosts created = new ReccuringCosts(expectedDay, label, expectedAmount, category);
+        long nextId = existing.stream().mapToLong(ReccuringCosts::id).max().orElse(0L) + 1;
+        ReccuringCosts created = new ReccuringCosts(nextId, expectedDay, label, expectedAmount, category);
         repository.appendAll(List.of(created));
         return created;
     }
 
     /**
-     * Changes an expected recurring cost. The existing title identifies the row;
-     * the title in the new values may be different.
+     * Changes the recurring cost identified by {@code id}. The title may change;
+     * the id and the transaction-matching title stay independent.
      */
     public ReccuringCosts update(
-            String originalTitle, int day, String title, BigDecimal amount, Long categoryId) {
-        return ledgerLock.call(() -> updateLocked(originalTitle, day, title, amount, categoryId));
+            long id, int day, String title, BigDecimal amount, Long categoryId) {
+        return ledgerLock.call(() -> updateLocked(id, day, title, amount, categoryId));
     }
 
     private ReccuringCosts updateLocked(
-            String originalTitle, int day, String title, BigDecimal amount, Long categoryId) {
-        String key = normalizeTitle(originalTitle);
+            long id, int day, String title, BigDecimal amount, Long categoryId) {
         String label = normalizeTitle(title);
         int expectedDay = normalizeDay(day);
         BigDecimal expectedAmount = requireAmount(amount);
@@ -80,10 +81,10 @@ public class ReccuringCostsService {
 
         List<ReccuringCosts> existing = repository.findAll();
         ReccuringCosts current = existing.stream()
-                .filter(cost -> sameTitle(cost.title(), key))
+                .filter(cost -> cost.id() == id)
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Unknown recurring cost \"" + key + "\"."));
+                        "Unknown recurring cost (id " + id + ")."));
         if (!sameTitle(current.title(), label)
                 && existing.stream().anyMatch(cost -> sameTitle(cost.title(), label))) {
             throw new IllegalArgumentException("A recurring cost titled \"" + label + "\" already exists.");
@@ -94,21 +95,20 @@ public class ReccuringCostsService {
         values.put("Title", label);
         values.put("Amount", expectedAmount.toPlainString());
         values.put("Category_Id", Long.toString(category));
-        repository.updateRowsByText("Title", current.title(), values);
-        return new ReccuringCosts(expectedDay, label, expectedAmount, category);
+        repository.updateRows("Id", Set.of(id), values);
+        return new ReccuringCosts(id, expectedDay, label, expectedAmount, category);
     }
 
     /**
-     * Removes the recurring cost with the given title.
+     * Removes the recurring cost with the given id.
      */
-    public void delete(String title) {
-        ledgerLock.run(() -> deleteLocked(title));
+    public void delete(long id) {
+        ledgerLock.run(() -> deleteLocked(id));
     }
 
-    private void deleteLocked(String title) {
-        String key = normalizeTitle(title);
-        if (repository.deleteRowsByText("Title", key) == 0) {
-            throw new IllegalArgumentException("Unknown recurring cost \"" + key + "\".");
+    private void deleteLocked(long id) {
+        if (repository.deleteLongValue("Id", id) == 0) {
+            throw new IllegalArgumentException("Unknown recurring cost (id " + id + ").");
         }
     }
 

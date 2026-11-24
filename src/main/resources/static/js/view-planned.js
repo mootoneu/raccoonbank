@@ -13,7 +13,7 @@ import {
 } from './utils.js';
 import { evaluateArithmeticExpression } from './expression.js';
 
-let editingPlannedIndex = null;
+let editingPlannedId = null;
 let onPlannedChange = () => {};
 
 function plannedIsPastDue(dueDate) {
@@ -54,7 +54,7 @@ export function renderPlannedSpending() {
             class: 'planned-card'
                 + (plannedIsPastDue(item.dueDate) ? ' is-overdue' : '')
                 + (item.isSpent ? ' is-spent' : ''),
-            'data-index': item.index,
+            'data-id': item.id,
             'aria-label': 'Edit ' + item.title + ', ' + amount
         }).css({
             backgroundColor: palette.background,
@@ -150,12 +150,12 @@ function isPlannedModalOpen() {
     return !$('#planned-modal').prop('hidden');
 }
 
-function openPlannedModal(index) {
-    const item = state.plannedSpending.find(entry => Number(entry.index) === Number(index));
+function openPlannedModal(id) {
+    const item = state.plannedSpending.find(entry => Number(entry.id) === Number(id));
     if (!item) {
         return;
     }
-    editingPlannedIndex = Number(index);
+    editingPlannedId = Number(id);
     $('#planned-modal-title').text('Edit planned spending');
     $('#planned-modal-sub').text('Change the details or remove this item.');
     $('#planned-due-date').val(item.dueDate || '');
@@ -175,7 +175,7 @@ function openPlannedModal(index) {
 
 export function closePlannedModal() {
     $('#planned-modal').prop('hidden', true);
-    editingPlannedIndex = null;
+    editingPlannedId = null;
 }
 
 async function reload() {
@@ -210,7 +210,7 @@ async function addPlannedSpending() {
         toast('Planned spending added.', 'success');
         rememberPlannedDraft(payload);
         await reload();
-        openPlannedModal(created.index);
+        openPlannedModal(created.id);
     } catch (xhr) {
         toast(errorDetail(xhr), 'error');
     } finally {
@@ -220,7 +220,7 @@ async function addPlannedSpending() {
 
 async function savePlannedSpending(event) {
     event.preventDefault();
-    if (editingPlannedIndex === null) {
+    if (editingPlannedId === null) {
         return;
     }
     const values = plannedFormValues();
@@ -238,7 +238,7 @@ async function savePlannedSpending(event) {
     $('#planned-save-btn').prop('disabled', true).attr('aria-busy', 'true');
     try {
         await $.ajax({
-            url: '/api/planned-spending?index=' + encodeURIComponent(editingPlannedIndex),
+            url: '/api/planned-spending/' + encodeURIComponent(editingPlannedId),
             method: 'PUT',
             contentType: 'application/json',
             dataType: 'json',
@@ -256,10 +256,10 @@ async function savePlannedSpending(event) {
 }
 
 async function deletePlannedSpending() {
-    if (editingPlannedIndex === null) {
+    if (editingPlannedId === null) {
         return;
     }
-    const item = state.plannedSpending.find(entry => Number(entry.index) === editingPlannedIndex);
+    const item = state.plannedSpending.find(entry => Number(entry.id) === editingPlannedId);
     const label = item ? item.title : 'this item';
     if (!window.confirm('Delete the planned spending “' + label + '”?')) {
         return;
@@ -267,7 +267,7 @@ async function deletePlannedSpending() {
     $('#planned-delete-btn').prop('disabled', true);
     try {
         await $.ajax({
-            url: '/api/planned-spending?index=' + encodeURIComponent(editingPlannedIndex),
+            url: '/api/planned-spending/' + encodeURIComponent(editingPlannedId),
             method: 'DELETE'
         });
         toast('Planned spending deleted.', 'success');
@@ -286,7 +286,7 @@ export function initPlannedView(options) {
     $('#planned-toggle-btn').on('click', togglePlannedSection);
     $('#planned-add-btn').on('click', addPlannedSpending);
     $('#planned-spending-cards').on('click', '.planned-card', function () {
-        openPlannedModal(this.getAttribute('data-index'));
+        openPlannedModal(this.getAttribute('data-id'));
     });
     $('#planned-modal-close, #planned-cancel-btn').on('click', closePlannedModal);
     $('#planned-modal').on('click', function (event) {
