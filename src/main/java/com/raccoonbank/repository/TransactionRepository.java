@@ -1,7 +1,10 @@
 package com.raccoonbank.repository;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.stereotype.Repository;
 
@@ -46,6 +49,43 @@ public class TransactionRepository extends AbstractCsvRepository<Transaction> {
                 nullToEmpty(value.title()),
                 nullToEmpty(value.description()),
                 nullToEmpty(value.billId()));
+    }
+
+    /**
+     * Updates the original row and appends the second half of a split in one
+     * locked rewrite, so a failed write cannot leave a split without its
+     * matching change to the original.
+     *
+     * @return {@code false} when no row carried {@code originalId}
+     */
+    public boolean splitAndUpdate(long originalId, Map<String, String> changes, Transaction appended) {
+        int idColumn = columnIndex("Id");
+        Map<Integer, String> columns = new LinkedHashMap<>();
+        changes.forEach((column, value) -> columns.put(columnIndex(column), value));
+        AtomicBoolean updated = new AtomicBoolean(false);
+        rewriteAll(rows -> {
+            for (int i = 1; i < rows.size(); i++) {
+                List<String> row = rows.get(i);
+                if (!row.isEmpty() && holdsId(row, idColumn, originalId)) {
+                    List<String> copy = pad(row);
+                    columns.forEach(copy::set);
+                    rows.set(i, copy);
+                    updated.set(true);
+                    break;
+                }
+            }
+            rows.add(toRow(appended));
+            return rows;
+        });
+        return updated.get();
+    }
+
+    private static boolean holdsId(List<String> row, int index, long expected) {
+        try {
+            return Long.parseLong(row.get(index).trim()) == expected;
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 
     /**

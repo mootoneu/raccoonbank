@@ -87,3 +87,12 @@ query-string title endpoints are gone. The frontend uses ids for both editors wh
 list still returns its sorted display index. Added migrator tests and updated the service,
 category and HTTP integration tests. A browser smoke test created, renamed and deleted a
 recurring cost and a planned item; the ids stayed stable and no console errors occurred.
+
+## F-10 — Split amounts were not validated and were written in two steps (Medium)
+
+The 7-argument update path now checks that the edited amount plus the split amount equals the
+original amount and rejects the request with a clear message before writing anything. A new
+`TransactionRepository.splitAndUpdate()` uses the shared `rewriteAll` scaffold to update the
+original row and append the split row in a single locked rewrite. Added tests for an inconsistent
+split (with a "writes nothing" assertion) and for the split row inheriting the edited category;
+documented the rule in the README.

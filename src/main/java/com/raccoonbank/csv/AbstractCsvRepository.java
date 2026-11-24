@@ -434,7 +434,7 @@ public abstract class AbstractCsvRepository<T> {
         Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    private int columnIndex(String column) {
+    protected int columnIndex(String column) {
         for (int i = 0; i < header.size(); i++) {
             if (header.get(i).equalsIgnoreCase(column)) {
                 return i;
@@ -472,7 +472,7 @@ public abstract class AbstractCsvRepository<T> {
         }
     }
 
-    private List<String> pad(List<String> row) {
+    protected List<String> pad(List<String> row) {
         List<String> padded = new ArrayList<>(row);
         while (padded.size() < header.size()) {
             padded.add("");

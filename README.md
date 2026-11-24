@@ -261,7 +261,7 @@ category id.
 ## Build and test
 
 ```bash
-mvnw.cmd test          # 117 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
+mvnw.cmd test          # 119 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
 node --test src/test/js/*.test.mjs   # 3 Node tests for the expression parser
 mvnw.cmd package       # executable jar in target/
 java -jar target/raccoonbank-1.0.0.jar
@@ -362,7 +362,7 @@ contain any text, not only digits.
 | `GET` | `/api/transactions` | List saved transactions |
 | `POST` | `/api/transactions` | Save a batch of drafts, returns `{"saved": n}` |
 | `POST` | `/api/transactions/import` | Upload an OFX file (`multipart/form-data`, field `file`), returns drafts and warnings |
-| `PUT` | `/api/transactions/{id}` | Edit a transaction; an optional `split` object creates a second row from the original |
+| `PUT` | `/api/transactions/{id}` | Edit a transaction; an optional `split` object creates a second row whose amount, together with the edited amount, must equal the original |
 | `PUT` | `/api/transactions/category` | Set the category of several transactions, `{"ids": [1, 2], "categoryId": 10}` |
 | `GET` | `/api/categories` | List categories |
 | `POST` | `/api/categories` | Create a category from `{"name": "Sport", "color": "#00AA00", "groupId": null}` |
@@ -378,6 +378,11 @@ contain any text, not only digits.
 | `POST` | `/api/reccuring-costs` | Create a cost from `{"day": 5, "title": "RENT", "amount": -800.00, "categoryId": 100}` |
 | `PUT` | `/api/reccuring-costs/{id}` | Update the cost identified by its stable id |
 | `DELETE` | `/api/reccuring-costs/{id}` | Delete the cost identified by its stable id |
+
+The transaction editor's **Split** action keeps the two amounts in sync in the browser, and the
+API enforces the same rule: the edited amount plus the split amount must equal the original
+amount. The original row and the new split row are written in one pass, so a failed write cannot
+leave a split without its matching edit.
 
 Example preview response:
 

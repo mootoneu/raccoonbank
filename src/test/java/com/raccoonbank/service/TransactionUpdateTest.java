@@ -2,6 +2,7 @@ package com.raccoonbank.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -112,6 +113,33 @@ class TransactionUpdateTest {
                 LocalDate.of(2026, 1, 3), LocalDate.of(2026, 1, 4),
                 "Second part", "split note", "B2"), rows.stream()
                 .filter(transaction -> transaction.id() == 3).findFirst().orElseThrow());
+    }
+
+    @Test
+    void rejectsASplitWhosePartsDoNotAddUpAndWritesNothing() {
+        int before = transactionRepository.findAll().size();
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.updateTransaction(1, 10, "First part", "note", "B1",
+                        new BigDecimal("-5.00"),
+                        new TransactionService.SplitValues("Second part", "", "B2",
+                                new BigDecimal("-8.00"))));
+
+        assertTrue(ex.getMessage().contains("add up"));
+        assertEquals(before, transactionRepository.findAll().size());
+        assertEquals(0, transactionRepository.findAll().get(0).amount()
+                .compareTo(new BigDecimal("-12.50")));
+    }
+
+    @Test
+    void splitRowUsesTheEditedCategory() {
+        service.updateTransaction(1, 20, "First part", "note", "B1",
+                new BigDecimal("-5.00"),
+                new TransactionService.SplitValues("Second part", "", "B2", new BigDecimal("-7.50")));
+
+        assertTrue(transactionRepository.findAll().stream()
+                .filter(transaction -> transaction.id() == 1 || transaction.id() == 3)
+                .allMatch(transaction -> transaction.categoryId() == 20));
     }
 
     @Test

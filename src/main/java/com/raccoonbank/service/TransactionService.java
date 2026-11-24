@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -208,6 +209,13 @@ public class TransactionService {
         String text = description == null ? existing.description() : trimToEmpty(description);
         String reference = billId == null ? existing.billId() : trimToEmpty(billId);
 
+        Map<String, String> changes = new LinkedHashMap<>();
+        changes.put("Category_Id", Long.toString(categoryId));
+        changes.put("Title", newTitle);
+        changes.put("Description", text);
+        changes.put("Bill_Id", reference);
+        changes.put("Amount", newAmount.toPlainString());
+
         if (split != null) {
             String splitTitle = split.title() == null ? "" : split.title().trim();
             if (splitTitle.isEmpty()) {
@@ -216,28 +224,31 @@ public class TransactionService {
             if (split.amount() == null) {
                 throw new IllegalArgumentException("Split amount is required.");
             }
+            BigDecimal splitAmount = split.amount();
+            if (newAmount.add(splitAmount).compareTo(existing.amount()) != 0) {
+                throw new IllegalArgumentException("The two split amounts must add up to the "
+                        + "original amount (" + existing.amount().toPlainString() + ").");
+            }
             long nextId = transactionRepository.findAll().stream()
                     .mapToLong(Transaction::id)
                     .max()
                     .orElse(0L) + 1;
-            transactionRepository.appendAll(List.of(new Transaction(
+            Transaction appended = new Transaction(
                     nextId,
-                    existing.categoryId(),
+                    categoryId,
                     existing.paymentType(),
-                    split.amount(),
+                    splitAmount,
                     existing.bankDate(),
                     existing.realDate(),
                     splitTitle,
                     trimToEmpty(split.description()),
-                    trimToEmpty(split.billId()))));
+                    trimToEmpty(split.billId()));
+            if (!transactionRepository.splitAndUpdate(id, changes, appended)) {
+                throw new IllegalArgumentException("Unknown transaction (id " + id + ").");
+            }
+        } else {
+            transactionRepository.updateRow("Id", id, changes);
         }
-
-        transactionRepository.updateRow("Id", id, Map.of(
-                "Category_Id", Long.toString(categoryId),
-                "Title", newTitle,
-                "Description", text,
-                "Bill_Id", reference,
-                "Amount", newAmount.toPlainString()));
         return new Transaction(
                 existing.id(),
                 categoryId,
