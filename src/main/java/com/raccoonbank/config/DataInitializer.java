@@ -54,6 +54,7 @@ public class DataInitializer implements ApplicationRunner {
         Path directory = properties.dataPath();
         Files.createDirectories(directory);
         backupService.backupOnStartup();
+        legacyCategoryGroupsMigrator.verify(directory);
         legacyMigrator.migrate(directory);
         legacyDefaultCategoriesMigrator.migrate(directory);
         legacyCategoryGroupsMigrator.migrate(directory);

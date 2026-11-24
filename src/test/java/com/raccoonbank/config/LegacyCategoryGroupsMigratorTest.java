@@ -2,6 +2,7 @@ package com.raccoonbank.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -68,6 +69,8 @@ class LegacyCategoryGroupsMigratorTest {
         assertEquals("Id,Category_Id,Pattern,Description", rules.get(0));
         assertEquals("1,430,ORDINATEUR,New laptop", rules.get(1));
         assertEquals("2,500,MAISON,", rules.get(2));
+        assertEquals(LegacyCategoryGroupsMigrator.MARKER_DONE, Files.readString(
+                tempDir.resolve(LegacyCategoryGroupsMigrator.MARKER_FILE), StandardCharsets.UTF_8));
     }
 
     @Test
@@ -106,5 +109,46 @@ class LegacyCategoryGroupsMigratorTest {
     void doesNothingWhenTheFileDoesNotExist() throws IOException {
         assertFalse(migrator.migrate(tempDir));
         assertFalse(Files.exists(tempDir.resolve("categories.csv")));
+    }
+
+    @Test
+    void verifyRefusesToStartAfterAnInterruptedMigration() throws IOException {
+        Files.writeString(tempDir.resolve(LegacyCategoryGroupsMigrator.MARKER_FILE),
+                LegacyCategoryGroupsMigrator.MARKER_PENDING, StandardCharsets.UTF_8);
+
+        Exception ex = assertThrows(com.raccoonbank.csv.CsvException.class,
+                () -> migrator.verify(tempDir));
+        assertTrue(ex.getMessage().contains("did not finish"));
+        assertTrue(ex.getMessage().contains("backup"));
+    }
+
+    @Test
+    void verifyDetectsReferencesToOldCategoryIds() throws IOException {
+        Files.writeString(tempDir.resolve("categories.csv"),
+                "Id,GroupId,SubId,GroupName,Name,Color\n430,4,30,Loisir,Ordinateur,#32bdbc\n",
+                StandardCharsets.UTF_8);
+        Files.writeString(tempDir.resolve("transactions.csv"),
+                "Id,Category_Id,PaymentType,Amount,BankDate,RealDate,Title,Description,Bill_Id\n"
+                        + "1,43,DEBIT,-999.00,2026-10-13,2026-10-12,ORDINATEUR,,\n",
+                StandardCharsets.UTF_8);
+
+        Exception ex = assertThrows(com.raccoonbank.csv.CsvException.class,
+                () -> migrator.verify(tempDir));
+        assertTrue(ex.getMessage().contains("43"));
+        assertTrue(ex.getMessage().contains("backup"));
+    }
+
+    @Test
+    void verifyAcceptsConsistentCurrentFiles() throws IOException {
+        Files.writeString(tempDir.resolve("categories.csv"),
+                "Id,GroupId,SubId,GroupName,Name,Color\n430,4,30,Loisir,Ordinateur,#32bdbc\n",
+                StandardCharsets.UTF_8);
+        Files.writeString(tempDir.resolve("transactions.csv"),
+                "Id,Category_Id,PaymentType,Amount,BankDate,RealDate,Title,Description,Bill_Id\n"
+                        + "1,430,DEBIT,-999.00,2026-10-13,2026-10-12,ORDINATEUR,,\n"
+                        + "2,,CREDIT,10.00,2026-10-14,2026-10-14,VIREMENT,,\n",
+                StandardCharsets.UTF_8);
+
+        migrator.verify(tempDir);
     }
 }

@@ -236,6 +236,13 @@ The same migration multiplies the `Category_Id` values in `transactions.csv` and
 `defaultcategories.csv`, so existing transactions and rules keep pointing at the same category.
 Blank ids stay blank and files already in the current format are left untouched.
 
+All three files are staged in temporary files first and then moved into place in a fixed order
+(`transactions.csv`, `defaultcategories.csv`, `categories.csv`). The migration writes a marker
+file `.migration-category-groups-v1` before the moves and marks it `complete` afterwards. If a
+previous run was interrupted, startup stops with a message telling you to restore the files from
+the most recent snapshot. Startup also refuses current-format files that reference an unknown
+category id.
+
 ## Build and test
 
 ```bash
