@@ -614,26 +614,3 @@
     height: 15px;
 }
 
-.detail-edit-row > td {
-    padding: 16px 14px;
-    background: var(--surface-soft);
-}
-
-.detail-edit-title {
-    margin-bottom: 12px;
-    font-size: 13px;
-    font-weight: 650;
-}
-
-.detail-edit-fields {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 0.8fr);
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.detail-edit-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-}

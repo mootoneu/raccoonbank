@@ -11,6 +11,7 @@ import {
     resetSpendingState
 } from './view-spending.js';
 import { initPlannedView, renderPlannedSpending } from './view-planned.js';
+import { initTransactionEditor } from './transaction-editor.js';
 import { initTransactionsView, renderTransactions, restoreTransactionFilters } from './view-transactions.js';
 import { initReccuringView, renderReccuring } from './view-reccuring.js';
 import { initAdminView, renderAdmin } from './view-admin.js';
@@ -112,7 +113,6 @@ function showView(name) {
         reccuring: '#nav-reccuring',
         admin: '#nav-admin'
     };
-    state.editingTransactionId = null;
     $('#home-view').prop('hidden', name !== 'home');
     $('#spending-view').prop('hidden', name !== 'spending');
     $('#transactions-view').prop('hidden', name !== 'transactions');
@@ -221,8 +221,9 @@ async function loadInitialData() {
 $(function () {
     setTodayLabel();
     initHomeView();
-    initSpendingView({ afterChange: afterTransactionChange });
+    initSpendingView();
     initPlannedView({ onPlannedChange: renderSpending });
+    initTransactionEditor({ afterChange: afterTransactionChange });
     initTransactionsView({ afterChange: afterTransactionChange });
     initReccuringView();
     initAdminView({ onLedgerChanged: afterLedgerChange });

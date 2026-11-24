@@ -148,3 +148,13 @@ the default category colour is `Category.DEFAULT_COLOR` on the Java side and
 `DEFAULT_CATEGORY_COLOR` in `utils.js` on the frontend. Added `util.Text.collapseSpaces` and the
 matching `utils.js` `collapseSpaces()` and replaced the five Java and four JS copies of the
 whitespace rule. Cleaned up the fully qualified names in `OfxImportService`.
+
+## F-16 — Three editors for one transaction (Medium)
+
+The dialog in `transaction-editor.js` is now the only editor for a saved transaction. The
+transactions table has one pencil button that opens it (the text Edit button and the inline row are
+gone), and the spending detail panel opens the same dialog. The editor owns its split state and
+receives `afterChange` from `app.js`; `state.editingTransactionId` and the inline-editor helpers in
+`utils.js` were removed along with their CSS. Updated the module map, callback table and README.
+A browser check confirmed the dialog opens from both the transactions table pencil and the
+spending detail pencil with no console errors.

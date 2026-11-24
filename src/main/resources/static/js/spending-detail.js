@@ -6,7 +6,7 @@
    ========================================================================== */
 
 import { state, categoryKey, groupCategory, getCategory } from './state.js';
-import { esc, formatDate, money, renderDetailEditRow, safeColor } from './utils.js';
+import { esc, formatDate, money, safeColor } from './utils.js';
 
 /* ----------------------------------------------------------------------
    Spending grouping (category or category group)
@@ -45,7 +45,6 @@ export function applySpendingSelection() {
 }
 
 export function selectSpendingSegment(key, bucketKey) {
-    state.editingTransactionId = null;
     state.spendingSelection = {
         key: Number(key) || 0,
         bucketKey: String(bucketKey)
@@ -93,9 +92,6 @@ export function renderSpendingDetail() {
 
     $('#detail-body').html(items.map(entry => {
         const transaction = entry.transaction;
-        if (Number(transaction.id) === state.editingTransactionId) {
-            return renderDetailEditRow(transaction);
-        }
         const notes = [];
         if (transaction.description) {
             notes.push(transaction.description);
@@ -176,7 +172,6 @@ export function moveDetailPeriod(step) {
 
 export function closeSpendingDetail() {
     state.spendingSelection = null;
-    state.editingTransactionId = null;
     $('#spending-detail').prop('hidden', true);
     $('#detail-body').empty();
     $('#spending-announcer').text('');

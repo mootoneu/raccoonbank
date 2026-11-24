@@ -13,14 +13,15 @@ are globals inside every module. Everything else is imported explicitly.
 | --- | --- | --- |
 | `app.js` | Application core and entry point. Owns bootstrap, navigation, initial data loading and cross-view coordination. | none (entry point) |
 | `state.js` | The single shared `state` object, derived selectors and the API actions that load server data. Imports nothing. | `state`, `getCategory`, `categoryKey`, `categoryGroupId`, `groupCategory`, `adminGroups`, `loadLedger`, `refreshTransactions`, `refreshReccuring` |
-| `utils.js` | Formatting, escaping, colors, dates, localStorage, toasts, small shared DOM/HTML helpers, and the shared inline transaction editor markup/save logic. | `money`, `esc`, `toNumber`, `categoryPalette`, `categoryChip`, `readStoredState`, `storeState`, `toast`, `renderDetailEditRow`, `saveTransactionEdit`, ... |
+| `utils.js` | Formatting, escaping, colors, dates, localStorage, toasts and small shared DOM/HTML helpers. | `money`, `esc`, `toNumber`, `categoryPalette`, `categoryChip`, `collapseSpaces`, `readStoredState`, `storeState`, `toast`, ... |
 | `view-home.js` | Overview dashboard: totals, recent transactions, donut chart and cash-flow chart. | `initHomeView`, `renderHome`, `renderCashflow` |
 | `view-spending.js` | Spending histogram, category/group filter, period navigation, legend and summary cards. | `initSpendingView`, `renderSpending`, `ensureSpendingAnchors`, `restoreSpendingFilters`, `resetSpendingState` |
 | `spending-detail.js` | Category/group key helpers, segment selection and the transaction detail panel shared with the histogram. | `spendingEntryKey`, `spendingDisplayCategory`, `selectSpendingSegment`, `renderSpendingDetail`, `closeSpendingDetail` |
+| `transaction-editor.js` | The one transaction editor: the dialog with category, text fields, amount and optional split. | `initTransactionEditor`, `openTransactionModal` |
 | `view-planned.js` | The Planned section: cards, totals, editor modal, remembered draft and arithmetic amount field. | `initPlannedView`, `renderPlannedSpending`, `closePlannedModal` |
 | `expression.js` | Dependency-free arithmetic parser used by the Planned amount field. | `evaluateArithmeticExpression` |
 | `chart-colors.js` | Single source for literal colours used by the SVG charts. | `CHART` |
-| `view-transactions.js` | Transaction filters, sorting, selection, bulk category editing and inline edits. | `initTransactionsView`, `renderTransactions`, `restoreTransactionFilters` |
+| `view-transactions.js` | Transaction filters, sorting, selection and bulk category editing. Single-row edits open `transaction-editor.js`. | `initTransactionsView`, `renderTransactions`, `restoreTransactionFilters` |
 | `view-reccuring.js` | Recurring costs for the current month and their matching transactions. The file keeps the existing `reccuring` spelling used by the API and DOM ids. | `initReccuringView`, `renderReccuring` |
 | `view-admin.js` | Category creation, category id changes and category deletion. | `initAdminView`, `renderAdmin` |
 | `view-import.js` | OFX upload, editable review table, duplicate marking/discarding and saving. | `initImportView`, `resetImportState` |
@@ -44,9 +45,10 @@ state.js imports nothing
 - `view-*.js` import `state.js` and `utils.js`. They never import `app.js`. The transactions view
   also imports `renderReccuring` from the recurring view, because creating a recurring cost from
   a transaction refreshes that screen; this is the only view-to-view import.
-- `spending-detail.js`, `expression.js` and `chart-colors.js` are plain helper modules, not views.
-  `view-spending.js` imports the detail helpers and the chart palette, and `view-planned.js`
-  imports the expression parser. Neither helper imports a view, so the graph stays acyclic.
+- `spending-detail.js`, `expression.js`, `chart-colors.js` and `transaction-editor.js` are plain
+  helper modules, not views. `view-spending.js` imports the detail helpers and the editor helper,
+  `view-transactions.js` imports the editor helper, and `view-planned.js` imports the parser.
+  None of the helpers imports a view, so the graph stays acyclic.
 - `app.js` imports the state, the utilities and all view modules. It is the only module that knows
   both the spending view and the Planned view; plans are rendered when the spending screen opens.
 
@@ -55,7 +57,7 @@ callback from `app.js` instead of importing it:
 
 | Callback | Passed to | What the core does |
 | --- | --- | --- |
-| `afterChange` | `initSpendingView`, `initTransactionsView` | Reload transactions, then render home, spending and transactions. |
+| `afterChange` | `initTransactionsView`, `initTransactionEditor` | Reload transactions, then render home, spending and transactions. |
 | `onPlannedChange` | `initPlannedView` | Re-render the spending summary cards after a planned item is added, edited or deleted. |
 | `onLedgerChanged` | `initAdminView` | Reload categories/transactions/recurring, reset spending, render home and admin. |
 | `onSaved` | `initImportView` | Reset spending, switch to home, reload transactions and render home. |
@@ -79,7 +81,7 @@ callback from `app.js` instead of importing it:
 ## Shared state and selectors
 
 `state.js` holds one mutable object. Views may read and update it directly, for example
-`state.editingTransactionId` or `state.transactionSort`. Derived values live in selectors:
+`state.transactionSort` or `state.transactionSelection`. Derived values live in selectors:
 
 - `getCategory(categoryId)` resolves a category or the uncategorized fallback.
 - `categoryGroupId(categoryId)` returns the group a category belongs to.

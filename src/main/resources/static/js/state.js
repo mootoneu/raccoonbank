@@ -30,7 +30,6 @@ export const state = {
     spendingEarningsHidden: false,
     chartGrouped: true,
     chartCurrentYear: true,
-    editingTransactionId: null,
     transactionSort: { key: 'date', direction: 'desc' },
     transactionSelection: new Set(),
     transactionVisible: [],

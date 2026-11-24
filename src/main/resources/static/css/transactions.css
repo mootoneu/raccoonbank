@@ -124,11 +124,6 @@
     cursor: pointer;
 }
 
-.tx-table .col-edit {
-    width: 70px;
-    text-align: center;
-}
-
 .tx-table .col-action {
     width: 88px;
     text-align: right;

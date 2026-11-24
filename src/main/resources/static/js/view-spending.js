@@ -11,11 +11,12 @@ import {
     isSpendingSelected, selectSpendingSegment, renderSpendingDetail, moveDetailPeriod,
     closeSpendingDetail
 } from './spending-detail.js';
+import { openTransactionModal } from './transaction-editor.js';
 import {
     EARNED_COLOR, OVERSPEND_COLOR, STORAGE_KEYS, categoryPalette, compactMoney,
     esc, formatLongDate, isoDay, isReccuringCost, isReccuringGain, money, monthKey,
     normalizeReccuringTitle, parseIsoDate, readStoredState, reccuringSpent,
-    safeColor, saveTransactionEdit, signedMoney, storeState, toNumber
+    safeColor, signedMoney, storeState, toNumber
 } from './utils.js';
 
 /* --------------------------------------------------------------------------
@@ -1003,10 +1004,7 @@ function restoreSpendingFilters() {
    Events
    -------------------------------------------------------------------------- */
 
-let afterChange = async () => {};
-
-export function initSpendingView(options) {
-    afterChange = (options && options.afterChange) || afterChange;
+export function initSpendingView() {
 
     $('#spending-range').on('click', '.segment-btn', function () {
         const range = this.getAttribute('data-range');
@@ -1063,19 +1061,9 @@ export function initSpendingView(options) {
     $('#detail-prev').on('click', () => moveDetailPeriod(-1));
     $('#detail-next').on('click', () => moveDetailPeriod(1));
 
-    $('#detail-body')
-        .on('click', '.detail-edit-btn', function () {
-            state.editingTransactionId = Number(this.getAttribute('data-id'));
-            renderSpendingDetail();
-        })
-        .on('click', '.detail-edit-cancel', function () {
-            state.editingTransactionId = null;
-            renderSpendingDetail();
-        })
-        .on('submit', '.detail-edit-form', function (event) {
-            event.preventDefault();
-            saveTransactionEdit(this, afterChange);
-        });
+    $('#detail-body').on('click', '.detail-edit-btn', function () {
+        openTransactionModal(Number(this.getAttribute('data-id')));
+    });
 
     $(document).on('keydown', function (event) {
         if (event.key !== 'Escape') {
