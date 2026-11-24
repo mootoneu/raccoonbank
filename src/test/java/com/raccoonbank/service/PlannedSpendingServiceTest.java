@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -129,6 +133,23 @@ class PlannedSpendingServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.delete(999));
         assertThrows(IllegalArgumentException.class,
                 () -> service.update(999, null, "TV", new BigDecimal("1"), null, false));
+    }
+
+    @Test
+    void createReturnsItsRowWithOneLedgerReadInsideTheLock() {
+        PlannedSpendingRepository mockRepository = mock(PlannedSpendingRepository.class);
+        CategoryRepository mockCategories = mock(CategoryRepository.class);
+        when(mockRepository.findAll()).thenReturn(List.of());
+        when(mockCategories.findAll()).thenReturn(List.of(
+                new Category(490, 4, 90, "Loisir", "Lego", "#69F5E2")));
+        PlannedSpendingService mockService =
+                new PlannedSpendingService(mockRepository, mockCategories, new LedgerLock());
+
+        Entry created = mockService.create(null, "TV", new BigDecimal("10"), 490L, false);
+
+        assertEquals(1L, created.spending().id());
+        assertEquals(0, created.index());
+        verify(mockRepository, times(1)).findAll();
     }
 
     @Test

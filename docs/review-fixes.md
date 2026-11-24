@@ -122,3 +122,11 @@ gone. `DefaultCategoryService` now throws `ConflictException` instead of a Sprin
 `ResponseStatusException`, and `OfxImportService` throws `ImportException`. The upload error reads
 the limit from `spring.servlet.multipart.max-file-size` instead of hard-coding "10 MB". Added
 `ApiExceptionHandlerTest` and documented the mapping.
+
+## F-13 — Concurrency rules were implicit (Medium)
+
+All mutating service methods already share `service.LedgerLock` from F-03; the rule is now written
+down in `docs/concurrency.md` and linked from the README and the documentation checklist.
+`PlannedSpendingService.create` now derives and returns the created entry from the rows it already
+read inside the locked section instead of calling `findAll()` a second time. Added a Mockito test
+that asserts a single repository read for a create.

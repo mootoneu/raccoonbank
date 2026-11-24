@@ -68,9 +68,15 @@ public class PlannedSpendingService {
         PlannedSpending created = new PlannedSpending(
                 nextId, draft.dueDate(), draft.title(), draft.amount(),
                 draft.categoryId(), draft.isSpent());
-        int rowIndex = all.size();
         repository.appendAll(List.of(created));
-        return entryForRow(rowIndex);
+        // Build the entry from the rows we already read; no second findAll can
+        // observe a different list because the whole method holds LedgerLock.
+        List<PlannedSpending> withCreated = new ArrayList<>(all);
+        withCreated.add(created);
+        return entries(withCreated).stream()
+                .filter(entry -> entry.spending().id() == created.id())
+                .findFirst()
+                .orElseThrow();
     }
 
     public Entry update(
@@ -125,7 +131,10 @@ public class PlannedSpendingService {
     }
 
     private List<Entry> entries() {
-        List<PlannedSpending> all = repository.findAll();
+        return entries(repository.findAll());
+    }
+
+    private static List<Entry> entries(List<PlannedSpending> all) {
         List<Entry> sorted = new ArrayList<>(all.size());
         for (int i = 0; i < all.size(); i++) {
             sorted.add(new Entry(0, all.get(i), i));

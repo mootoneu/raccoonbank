@@ -207,8 +207,9 @@ empty snapshot. A copy failure stops startup instead of risking data loss. To re
 stop the app and copy the five files from the snapshot back into `data/`.
 
 Changing a category id or deleting a category rewrites five CSV files (transactions, default
-rules, recurring costs, planned spending and categories). These writes all run under one
-application-wide lock, but there is no commit point across the files: a disk error after the
+rules, recurring costs, planned spending and categories). All mutating service methods run under
+one application-wide lock — see [docs/concurrency.md](docs/concurrency.md) — but there is no
+commit point across the files: a disk error after the
 first write can leave references pointing at the old id. Each such operation takes a fresh
 snapshot first, and its error message tells you to stop the app and restore the five files from
 the most recent snapshot in `data/backup/`.

@@ -12,6 +12,8 @@ sync is part of the change, not a separate task.
       hand; add/remove rows in the same commit as the endpoint.
 - [ ] **Launcher and build instructions** — launcher file name, `mvnw` commands and test counts.
       Run both `mvnw.cmd test` and `node --test src/test/js/*.test.mjs` before quoting numbers.
+- [ ] **Concurrency** — a new mutating service method must run inside `LedgerLock`; update
+      `docs/concurrency.md` if a method writes several files.
 - [ ] **Frontend module map** — `docs/frontend.md` lists every module, its exports, the callback
       wiring and the stylesheet layers. New modules and callbacks go in the same commit.
 - [ ] **In-app copy** — `index.html` headings, aria labels and explanatory text (including the
