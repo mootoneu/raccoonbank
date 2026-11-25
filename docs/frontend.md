@@ -124,6 +124,8 @@ palette tokens for SVG attributes, which cannot use CSS variables directly here.
 
 ## Conventions
 
+- Both dialogs trap Tab inside the open modal and restore focus to the control that opened it on
+  close (`rememberModalFocus`, `restoreModalFocus`, `trapModalFocus` in `utils.js`).
 - Use `esc()` for every value interpolated into HTML, including attribute values.
 - Use `money`/`compactMoney`/`signedMoney` and the date helpers in `utils.js` rather than
   formatting values by hand.

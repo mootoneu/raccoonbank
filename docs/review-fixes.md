@@ -190,3 +190,11 @@ sentence case without trailing periods, changed the recurring summary labels to 
 and removed the manual `?v=` cache-busting query strings (the server already sends `no-cache`).
 Centralised the locale and currency in `utils.js` (`LOCALE`, `CURRENCY`, `formatLocaleDate`) and
 replaced the repeated literal `en-GB` calls; documented the two amount-input behaviours.
+
+## F-21 — Dialogs did not trap or restore focus (Medium)
+
+Added `rememberModalFocus`, `restoreModalFocus` and `trapModalFocus` to `utils.js`. The transaction
+and Planned dialogs now remember their opener, keep Tab/Shift+Tab inside the dialog while it is
+open, and return focus to the opener when closed (including Escape and backdrop close). Documented
+the convention in `docs/frontend.md`. A browser check confirmed Tab stays inside the transaction
+dialog and Escape returns focus to the pencil button that opened it.

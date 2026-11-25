@@ -8,7 +8,8 @@
 
 import { state, getCategory, refreshPlannedSpending } from './state.js';
 import { plural, STORAGE_KEYS, categoryPalette, collapseSpaces, errorDetail, esc, formatDate, money, monthKey,
-    parseIsoDate, readStoredState, storeState, toast, toNumber } from './utils.js';
+    parseIsoDate, readStoredState, rememberModalFocus, restoreModalFocus, storeState, toast,
+    toNumber, trapModalFocus } from './utils.js';
 import { evaluateArithmeticExpression } from './expression.js';
 
 /** View-scoped state in one object. */
@@ -160,6 +161,7 @@ function fillPlannedForm(values) {
 }
 
 function showPlannedModal() {
+    rememberModalFocus();
     $('#planned-modal').prop('hidden', false);
     window.requestAnimationFrame(() => {
         $('#planned-title').trigger('focus').trigger('select');
@@ -182,6 +184,7 @@ function openPlannedModal(id) {
 
 export function closePlannedModal() {
     $('#planned-modal').prop('hidden', true);
+    restoreModalFocus();
     plannedView.editingId = null;
 }
 
@@ -299,7 +302,11 @@ export function initPlannedView(options) {
     });
 
     $(document).on('keydown', function (event) {
-        if (event.key === 'Escape' && isPlannedModalOpen()) {
+        if (!isPlannedModalOpen()) {
+            return;
+        }
+        trapModalFocus(event, '#planned-modal');
+        if (event.key === 'Escape') {
             closePlannedModal();
         }
     });

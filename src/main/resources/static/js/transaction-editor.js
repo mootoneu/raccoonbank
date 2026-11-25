@@ -7,7 +7,10 @@
    ========================================================================== */
 
 import { state } from './state.js';
-import { balanceAmounts, errorDetail, formatDate, toNumber, toast } from './utils.js';
+import {
+    balanceAmounts, errorDetail, formatDate, rememberModalFocus, restoreModalFocus,
+    toNumber, toast, trapModalFocus
+} from './utils.js';
 
 /** View-scoped state in one object, so it is visible and resettable. */
 const editor = {
@@ -35,8 +38,10 @@ function resetSplitPart() {
 }
 
 export function openTransactionModal(id) {
+    rememberModalFocus();
     const transaction = state.transactions.find(item => Number(item.id) === Number(id));
     if (!transaction) {
+        restoreModalFocus();
         toast('That transaction could not be found.', 'error');
         return;
     }
@@ -60,6 +65,7 @@ export function openTransactionModal(id) {
 
 function closeTransactionModal() {
     $('#transaction-modal').prop('hidden', true);
+    restoreModalFocus();
     editor.editingId = null;
     editor.transaction = null;
     resetSplitPart();
@@ -199,7 +205,11 @@ export function initTransactionEditor(options) {
         }
     });
     $(document).on('keydown', function (event) {
-        if (event.key === 'Escape' && !$('#transaction-modal').prop('hidden')) {
+        if ($('#transaction-modal').prop('hidden')) {
+            return;
+        }
+        trapModalFocus(event, '#transaction-modal');
+        if (event.key === 'Escape') {
             closeTransactionModal();
         }
     });
