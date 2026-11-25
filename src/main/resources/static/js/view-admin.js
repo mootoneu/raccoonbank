@@ -178,7 +178,7 @@ async function submitDeleteCategory(event) {
         toast('“' + category.name + '” deleted: ' + plural(result.transactionsUpdated, 'transaction', 'transactions')
             + ' and ' + plural(result.defaultCategoriesUpdated, 'default rule', 'default rules')
             + ' moved to ' + target.name + '.', 'success');
-        await onLedgerChanged();
+        await adminView.onLedgerChanged();
     } catch (xhr) {
         toast(errorDetail(xhr), 'error');
     } finally {
@@ -221,7 +221,7 @@ async function submitNewCategory(event) {
         toast(existing
             ? '“' + created.name + '” added to the group “' + created.groupName + '”.'
             : 'New group “' + created.groupName + '” created.', 'success');
-        await onLedgerChanged();
+        await adminView.onLedgerChanged();
     } catch (xhr) {
         toast(errorDetail(xhr), 'error');
     } finally {
@@ -266,7 +266,7 @@ async function submitCategoryId(event) {
         toast('Id changed from ' + change.oldId + ' to ' + change.newId + ': '
             + plural(change.transactionsUpdated, 'transaction', 'transactions')
             + ' and ' + plural(change.defaultCategoriesUpdated, 'default rule', 'default rules') + ' updated.', 'success');
-        await onLedgerChanged();
+        await adminView.onLedgerChanged();
     } catch (xhr) {
         toast(errorDetail(xhr), 'error');
     } finally {
@@ -278,10 +278,11 @@ async function submitCategoryId(event) {
    Events
    -------------------------------------------------------------------------- */
 
-let onLedgerChanged = async () => {};
+/** View-scoped state in one object. */
+const adminView = { onLedgerChanged: async () => {} };
 
 export function initAdminView(options) {
-    onLedgerChanged = (options && options.onLedgerChanged) || onLedgerChanged;
+    adminView.onLedgerChanged = (options && options.onLedgerChanged) || adminView.onLedgerChanged;
 
     $('#admin-add-color').val(DEFAULT_CATEGORY_COLOR);
     renderAdminColor();

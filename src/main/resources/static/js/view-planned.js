@@ -11,8 +11,8 @@ import { plural, STORAGE_KEYS, categoryPalette, collapseSpaces, errorDetail, esc
     parseIsoDate, readStoredState, storeState, toast, toNumber } from './utils.js';
 import { evaluateArithmeticExpression } from './expression.js';
 
-let editingPlannedId = null;
-let onPlannedChange = () => {};
+/** View-scoped state in one object. */
+const plannedView = { editingId: null, onChange: () => {} };
 
 function plannedIsPastDue(dueDate) {
     const due = parseIsoDate(dueDate);
@@ -153,7 +153,7 @@ function openPlannedModal(id) {
     if (!item) {
         return;
     }
-    editingPlannedId = Number(id);
+    plannedView.editingId = Number(id);
     $('#planned-modal-title').text('Edit planned spending');
     $('#planned-modal-sub').text('Change the details or remove this item.');
     $('#planned-due-date').val(item.dueDate || '');
@@ -173,13 +173,13 @@ function openPlannedModal(id) {
 
 export function closePlannedModal() {
     $('#planned-modal').prop('hidden', true);
-    editingPlannedId = null;
+    plannedView.editingId = null;
 }
 
 async function reload() {
     await refreshPlannedSpending();
     renderPlannedSpending();
-    onPlannedChange();
+    plannedView.onChange();
 }
 
 async function addPlannedSpending() {
@@ -218,7 +218,7 @@ async function addPlannedSpending() {
 
 async function savePlannedSpending(event) {
     event.preventDefault();
-    if (editingPlannedId === null) {
+    if (plannedView.editingId === null) {
         return;
     }
     const values = plannedFormValues();
@@ -236,7 +236,7 @@ async function savePlannedSpending(event) {
     $('#planned-save-btn').prop('disabled', true).attr('aria-busy', 'true');
     try {
         await $.ajax({
-            url: '/api/planned-spending/' + encodeURIComponent(editingPlannedId),
+            url: '/api/planned-spending/' + encodeURIComponent(plannedView.editingId),
             method: 'PUT',
             contentType: 'application/json',
             dataType: 'json',
@@ -254,10 +254,10 @@ async function savePlannedSpending(event) {
 }
 
 async function deletePlannedSpending() {
-    if (editingPlannedId === null) {
+    if (plannedView.editingId === null) {
         return;
     }
-    const item = state.plannedSpending.find(entry => Number(entry.id) === editingPlannedId);
+    const item = state.plannedSpending.find(entry => Number(entry.id) === plannedView.editingId);
     const label = item ? item.title : 'this item';
     if (!window.confirm('Delete the planned spending “' + label + '”?')) {
         return;
@@ -265,7 +265,7 @@ async function deletePlannedSpending() {
     $('#planned-delete-btn').prop('disabled', true);
     try {
         await $.ajax({
-            url: '/api/planned-spending/' + encodeURIComponent(editingPlannedId),
+            url: '/api/planned-spending/' + encodeURIComponent(plannedView.editingId),
             method: 'DELETE'
         });
         toast('Planned spending deleted.', 'success');
@@ -279,7 +279,7 @@ async function deletePlannedSpending() {
 }
 
 export function initPlannedView(options) {
-    onPlannedChange = (options && options.onPlannedChange) || onPlannedChange;
+    plannedView.onChange = (options && options.onPlannedChange) || plannedView.onChange;
 
     $('#planned-toggle-btn').on('click', togglePlannedSection);
     $('#planned-add-btn').on('click', addPlannedSpending);

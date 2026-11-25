@@ -7,11 +7,12 @@ import { state, CATEGORY_NONE, getCategory } from './state.js';
 import { balanceAmounts, plural, MAX_FILE_SIZE, categoryOptions, categoryPalette, errorDetail,
     esc, importRowKey, money, normalizeRuleText, toast } from './utils.js';
 
-/* Split rows are linked by a generated group id; the counter only ever grows
-   so that ids stay unique even after the file is re-imported. */
-let splitGroupSeq = 0;
+/* Split rows are linked by a generated group id. The counter lives with the
+   view's other scoped state and can be reset together with the review table. */
+const importView = { splitGroupSeq: 0, onSaved: async () => {}, onShow: () => {} };
 
 function resetImportState() {
+    importView.splitGroupSeq = 0;
     state.importFileName = '';
     state.importOriginalCount = 0;
     state.importWarnings = [];
@@ -46,7 +47,7 @@ async function startImport(file) {
     state.importWarnings = [];
     state.saving = false;
 
-    onShow('import');
+    importView.onShow('import');
     $('#import-subtitle').text('Reading ' + file.name + '…');
     $('#save-all-top').prop('disabled', true);
     $('#import-editor').prop('hidden', true);
@@ -236,8 +237,8 @@ function paintCategorySelect(select) {
    -------------------------------------------------------------------------- */
 
 function nextSplitGroupId() {
-    splitGroupSeq += 1;
-    return 'split-' + splitGroupSeq;
+    importView.splitGroupSeq += 1;
+    return 'split-' + importView.splitGroupSeq;
 }
 
 /** Show the Split button only while the line carries a bill identifier. */
@@ -554,7 +555,7 @@ async function saveAll() {
         + ' to transactions.csv.', 'success');
     resetImportState();
     setSaving(false);
-    await onSaved(saved);
+    await importView.onSaved(saved);
 }
 
 function readDraftsFromTable() {
@@ -631,12 +632,9 @@ function setSaving(saving) {
    Events
    -------------------------------------------------------------------------- */
 
-let onSaved = async () => {};
-let onShow = () => {};
-
 export function initImportView(options) {
-    onSaved = (options && options.onSaved) || onSaved;
-    onShow = (options && options.onShow) || onShow;
+    importView.onSaved = (options && options.onSaved) || importView.onSaved;
+    importView.onShow = (options && options.onShow) || importView.onShow;
 
     $('#ofx-file').on('change', function () {
         const file = this.files && this.files[0];

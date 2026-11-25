@@ -9,10 +9,13 @@
 import { state } from './state.js';
 import { balanceAmounts, errorDetail, formatDate, toNumber, toast } from './utils.js';
 
-let editingModalId = null;
-let editingModalTransaction = null;
-let splitTotal = null;
-let afterChange = async () => {};
+/** View-scoped state in one object, so it is visible and resettable. */
+const editor = {
+    editingId: null,
+    transaction: null,
+    splitTotal: null,
+    afterChange: async () => {}
+};
 
 const EDIT_FIELD_NAMES = ['title', 'description', 'billId', 'amount'];
 
@@ -21,7 +24,7 @@ function txEditField(part, name) {
 }
 
 function resetSplitPart() {
-    splitTotal = null;
+    editor.splitTotal = null;
     $('#tx-split-part').prop('hidden', true);
     EDIT_FIELD_NAMES.forEach(name => {
         txEditField('split', name).val('').removeClass('is-invalid');
@@ -38,8 +41,8 @@ export function openTransactionModal(id) {
         return;
     }
 
-    editingModalId = Number(id);
-    editingModalTransaction = transaction;
+    editor.editingId = Number(id);
+    editor.transaction = transaction;
     $('#transaction-modal-sub').text(
         String(transaction.title || '') + ' · ' + formatDate(transaction.bankDate));
     EDIT_FIELD_NAMES.forEach(name => {
@@ -57,8 +60,8 @@ export function openTransactionModal(id) {
 
 function closeTransactionModal() {
     $('#transaction-modal').prop('hidden', true);
-    editingModalId = null;
-    editingModalTransaction = null;
+    editor.editingId = null;
+    editor.transaction = null;
     resetSplitPart();
 }
 
@@ -76,7 +79,7 @@ function addSplitPart() {
         txEditField('split', name).val(txEditField('edit', name).val());
     });
     txEditField('split', 'amount').val('0');
-    splitTotal = total;
+    editor.splitTotal = total;
     $amount.add(txEditField('split', 'amount')).attr('data-totalamount', String(total));
     $('#tx-split-part').prop('hidden', false);
     $('#tx-split-btn').text('Remove split');
@@ -85,7 +88,7 @@ function addSplitPart() {
 
 /** Keep the two split amounts adding up to the amount captured at split time. */
 function syncModalAmounts(input) {
-    if (splitTotal === null) {
+    if (editor.splitTotal === null) {
         return;
     }
     const $primary = txEditField('edit', 'amount');
@@ -93,12 +96,12 @@ function syncModalAmounts(input) {
     const primaryEdited = input === $primary[0];
     const $target = primaryEdited ? $split : $primary;
     const next = balanceAmounts(
-        [$primary.val(), $split.val()], splitTotal, primaryEdited ? 1 : 0);
+        [$primary.val(), $split.val()], editor.splitTotal, primaryEdited ? 1 : 0);
     $target.val(next.toFixed(2)).removeClass('is-invalid');
 }
 
 async function saveTransactionModal() {
-    if (editingModalId === null || !editingModalTransaction) {
+    if (editor.editingId === null || !editor.transaction) {
         return;
     }
 
@@ -113,7 +116,7 @@ async function saveTransactionModal() {
     }
 
     let split = null;
-    if (splitTotal !== null && !invalid) {
+    if (editor.splitTotal !== null && !invalid) {
         const splitTitle = String(txEditField('split', 'title').val() || '').trim();
         const splitAmountRaw = String(txEditField('split', 'amount').val() || '').trim();
         const splitAmount = Number(splitAmountRaw);
@@ -137,7 +140,7 @@ async function saveTransactionModal() {
     }
 
     const payload = {
-        categoryId: Number(editingModalTransaction.categoryId) || 0,
+        categoryId: Number(editor.transaction.categoryId) || 0,
         title: title,
         description: String(txEditField('edit', 'description').val() || '').trim(),
         billId: String(txEditField('edit', 'bill').val() || '').trim(),
@@ -151,7 +154,7 @@ async function saveTransactionModal() {
         .prop('disabled', true).attr('aria-busy', 'true');
     try {
         await $.ajax({
-            url: '/api/transactions/' + encodeURIComponent(editingModalId),
+            url: '/api/transactions/' + encodeURIComponent(editor.editingId),
             method: 'PUT',
             contentType: 'application/json',
             dataType: 'json',
@@ -159,7 +162,7 @@ async function saveTransactionModal() {
         });
         closeTransactionModal();
         toast(split ? 'Transaction split into two.' : 'Transaction updated.', 'success');
-        await afterChange();
+        await editor.afterChange();
     } catch (xhr) {
         toast(errorDetail(xhr), 'error');
     } finally {
@@ -168,7 +171,7 @@ async function saveTransactionModal() {
 }
 
 export function initTransactionEditor(options) {
-    afterChange = (options && options.afterChange) || afterChange;
+    editor.afterChange = (options && options.afterChange) || editor.afterChange;
 
     $('#transaction-form')
         .on('input', '.text-input', function () {
@@ -182,7 +185,7 @@ export function initTransactionEditor(options) {
             saveTransactionModal();
         });
     $('#tx-split-btn').on('click', function () {
-        if (splitTotal === null) {
+        if (editor.splitTotal === null) {
             addSplitPart();
         } else {
             resetSplitPart();

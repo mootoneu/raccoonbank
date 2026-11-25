@@ -167,3 +167,11 @@ singular/plural ternaries, `balanceAmounts()` is shared by the modal split and t
 `tooltipX()` replaces the histogram clamp, and `transaction-cells.js` provides the common table
 cells. Added Node tests for `plural()` and `balanceAmounts()`; a browser check confirmed the icons
 and detail-panel copy still render correctly.
+
+## F-18 — View state scattered across module-level variables (Medium)
+
+Replaced the remaining module-level `let` variables with explicit per-view objects: `txView`,
+`plannedView`, `importView`, `adminView` and `editor` (the shared transaction dialog). Callbacks
+live in those objects too. `resetImportState()` now also resets the split-group counter, which was
+previously impossible. Updated the shared-state section of `docs/frontend.md`. A browser check
+of the transactions, spending/Planned and admin screens found no console errors.

@@ -81,8 +81,13 @@ callback from `app.js` instead of importing it:
 
 ## Shared state and selectors
 
-`state.js` holds one mutable object. Views may read and update it directly, for example
-`state.transactionSort` or `state.transactionSelection`. Derived values live in selectors:
+`state.js` holds one mutable object for data shared between views. Views may read and update it
+directly, for example `state.transactionSort` or `state.transactionSelection`. State that belongs
+to one view (page number, current edit, split totals, callbacks) lives in an explicit object at
+the top of that view or helper module (`txView`, `plannedView`, `importView`, `adminView`,
+`editor`) rather than in scattered module-level `let` variables, so it can be inspected and reset.
+
+Derived values live in selectors:
 
 - `getCategory(categoryId)` resolves a category or the uncategorized fallback.
 - `categoryGroupId(categoryId)` returns the group a category belongs to.

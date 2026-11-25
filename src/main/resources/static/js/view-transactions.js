@@ -7,13 +7,13 @@ import {
     state, adminGroups, CATEGORY_NONE, categoryGroupId, getCategory, refreshReccuring
 } from './state.js';
 import { plural, STORAGE_KEYS, categoryChip, errorDetail, esc, fillSelect,
-    normalizeReccuringTitle, readStoredState, storeState, toast } from './utils.js';
+    normalizeReccuringTitle, readStoredState, storeState, toNumber, toast } from './utils.js';
 import { amountCell, dateCell, titleCell } from './transaction-cells.js';
 import { openTransactionModal } from './transaction-editor.js';
 import { renderReccuring } from './view-reccuring.js';
 
 const TRANSACTION_PAGE_SIZE = 100;
-let transactionPage = 1;
+const txView = { page: 1, afterChange: async () => {} };
 
 const TRANSACTION_SORTERS = {
     date: transaction => String(transaction.bankDate || ''),
@@ -29,7 +29,7 @@ const TRANSACTION_SORTERS = {
    -------------------------------------------------------------------------- */
 
 function scheduleTransactionsRender() {
-    transactionPage = 1;
+    txView.page = 1;
     window.clearTimeout(state.transactionFilterTimer);
     state.transactionFilterTimer = window.setTimeout(renderTransactions, 120);
 }
@@ -108,7 +108,7 @@ function sortTransactions(list) {
 }
 
 function sortTransactionsBy(key) {
-    transactionPage = 1;
+    txView.page = 1;
     const sort = state.transactionSort;
     if (sort.key === key) {
         sort.direction = sort.direction === 'asc' ? 'desc' : 'asc';
@@ -132,7 +132,7 @@ function renderSortIndicators() {
 }
 
 function resetTransactionFilters() {
-    transactionPage = 1;
+    txView.page = 1;
     $('#transactions-view .tx-filter').val('');
     renderTransactions();
 }
@@ -164,8 +164,8 @@ function renderTransactions() {
     ensureTransactionOptions();
     const visible = sortTransactions(filterTransactions(state.transactions, readTransactionFilters()));
     const pageCount = Math.max(1, Math.ceil(visible.length / TRANSACTION_PAGE_SIZE));
-    transactionPage = Math.min(Math.max(1, transactionPage), pageCount);
-    const start = (transactionPage - 1) * TRANSACTION_PAGE_SIZE;
+    txView.page = Math.min(Math.max(1, txView.page), pageCount);
+    const start = (txView.page - 1) * TRANSACTION_PAGE_SIZE;
     const pageRows = visible.slice(start, start + TRANSACTION_PAGE_SIZE);
 
     state.transactionVisible = pageRows.map(transaction => Number(transaction.id));
@@ -176,9 +176,9 @@ function renderTransactions() {
     $('#tx-pagination').prop('hidden', pageCount === 1);
     $('#tx-page-status').text(
         'Showing ' + (start + 1) + '–' + Math.min(start + TRANSACTION_PAGE_SIZE, visible.length)
-        + ' of ' + visible.length + ' · page ' + transactionPage + ' of ' + pageCount);
-    $('#tx-page-prev').prop('disabled', transactionPage === 1);
-    $('#tx-page-next').prop('disabled', transactionPage === pageCount);
+        + ' of ' + visible.length + ' · page ' + txView.page + ' of ' + pageCount);
+    $('#tx-page-prev').prop('disabled', txView.page === 1);
+    $('#tx-page-next').prop('disabled', txView.page === pageCount);
 
     renderSortIndicators();
     updateTransactionSelectionUi();
@@ -338,7 +338,7 @@ async function applyBulkCategory() {
         state.transactionSelection.clear();
         toast(plural(result.updated, 'transaction', 'transactions')
             + ' set to “' + label + '”.', 'success');
-        await afterChange();
+        await txView.afterChange();
     } catch (xhr) {
         toast(errorDetail(xhr), 'error');
     } finally {
@@ -396,20 +396,18 @@ function restoreTransactionFilters() {
    Events
    -------------------------------------------------------------------------- */
 
-let afterChange = async () => {};
-
 export function initTransactionsView(options) {
-    afterChange = (options && options.afterChange) || afterChange;
+    txView.afterChange = (options && options.afterChange) || txView.afterChange;
 
     $('#transactions-view .tx-filter').on('input change', scheduleTransactionsRender);
     $('#tx-filter-reset').on('click', resetTransactionFilters);
     $('#tx-page-prev').on('click', function () {
-        transactionPage = Math.max(1, transactionPage - 1);
+        txView.page = Math.max(1, txView.page - 1);
         renderTransactions();
         $('#transactions-view .tx-table-wrap').scrollTop(0);
     });
     $('#tx-page-next').on('click', function () {
-        transactionPage += 1;
+        txView.page += 1;
         renderTransactions();
         $('#transactions-view .tx-table-wrap').scrollTop(0);
     });
