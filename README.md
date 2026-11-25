@@ -151,9 +151,7 @@ background using the category color (or the neutral uncategorized color when `Ca
 empty), with the due date muted underneath. Undated items come last, and cards whose due date is
 in the past have a yellow border. Cards marked as **Already spent** have a green border and a
 `spent` marker; this is currently only a visual cue. Click a card to open a dialog where you can
-change the due date, title, amount, category or spent state, or delete the entry. The **+** button creates a new entry immediately
-and opens the same dialog; the values from the last edit are saved in local storage and used as the
-starting point for the next one.
+change the due date, title, amount, category or spent state, or delete the entry. The **+** button opens the same dialog with the values from the last edit (saved in local storage); nothing is added until you press **Add planned spending**. Cancelling leaves the list and its totals unchanged.
 
 ## Recurring view
 

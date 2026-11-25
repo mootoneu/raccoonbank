@@ -148,6 +148,24 @@ function isPlannedModalOpen() {
     return !$('#planned-modal').prop('hidden');
 }
 
+function fillPlannedForm(values) {
+    $('#planned-due-date').val(values.dueDate || '');
+    $('#planned-title').val(values.title || '');
+    $('#planned-amount').val(values.amount === null || values.amount === undefined
+        || values.amount === '' ? '' : toNumber(values.amount));
+    $('#planned-is-spent').prop('checked', values.isSpent === true);
+    renderPlannedCategoryOptions(values.categoryId);
+    $('#planned-form .text-input').removeClass('is-invalid');
+    clearPlannedAmountError();
+}
+
+function showPlannedModal() {
+    $('#planned-modal').prop('hidden', false);
+    window.requestAnimationFrame(() => {
+        $('#planned-title').trigger('focus').trigger('select');
+    });
+}
+
 function openPlannedModal(id) {
     const item = state.plannedSpending.find(entry => Number(entry.id) === Number(id));
     if (!item) {
@@ -156,19 +174,10 @@ function openPlannedModal(id) {
     plannedView.editingId = Number(id);
     $('#planned-modal-title').text('Edit planned spending');
     $('#planned-modal-sub').text('Change the details or remove this item.');
-    $('#planned-due-date').val(item.dueDate || '');
-    $('#planned-title').val(item.title || '');
-    $('#planned-amount').val(toNumber(item.amount));
-    $('#planned-is-spent').prop('checked', item.isSpent === true);
-    renderPlannedCategoryOptions(item.categoryId);
+    fillPlannedForm(item);
     $('#planned-delete-btn').prop('hidden', false);
     $('#planned-save-btn').text('Save changes');
-    $('#planned-form .text-input').removeClass('is-invalid');
-    clearPlannedAmountError();
-    $('#planned-modal').prop('hidden', false);
-    window.requestAnimationFrame(() => {
-        $('#planned-title').trigger('focus').trigger('select');
-    });
+    showPlannedModal();
 }
 
 export function closePlannedModal() {
@@ -182,45 +191,24 @@ async function reload() {
     plannedView.onChange();
 }
 
-async function addPlannedSpending() {
+function addPlannedSpending() {
     if (isPlannedModalOpen()) {
         return;
     }
-    const draft = plannedDraft();
-    const amount = Number(draft.amount);
-    const payload = {
-        dueDate: draft.dueDate || null,
-        title: draft.title || 'New planned spending',
-        amount: draft.amount !== '' && draft.amount !== null && draft.amount !== undefined
-            && Number.isFinite(amount) ? amount : 0,
-        categoryId: draft.categoryId ? Number(draft.categoryId) : null,
-        isSpent: draft.isSpent === true
-    };
-    $('#planned-add-btn').prop('disabled', true);
-    try {
-        const created = await $.ajax({
-            url: '/api/planned-spending',
-            method: 'POST',
-            contentType: 'application/json',
-            dataType: 'json',
-            data: JSON.stringify(payload)
-        });
-        toast('Planned spending added.', 'success');
-        rememberPlannedDraft(payload);
-        await reload();
-        openPlannedModal(created.id);
-    } catch (xhr) {
-        toast(errorDetail(xhr), 'error');
-    } finally {
-        $('#planned-add-btn').prop('disabled', false);
-    }
+    // Nothing is written until the user presses Save. The remembered draft is
+    // only a starting point for the form.
+    plannedView.editingId = null;
+    $('#planned-modal-title').text('Add planned spending');
+    $('#planned-modal-sub').text('Enter the details, then save to add this item.');
+    fillPlannedForm(plannedDraft());
+    $('#planned-delete-btn').prop('hidden', true);
+    $('#planned-save-btn').text('Add planned spending');
+    showPlannedModal();
 }
 
 async function savePlannedSpending(event) {
     event.preventDefault();
-    if (plannedView.editingId === null) {
-        return;
-    }
+    const creating = plannedView.editingId === null;
     const values = plannedFormValues();
     if (!values.title) {
         $('#planned-title').addClass('is-invalid').trigger('focus');
@@ -236,14 +224,16 @@ async function savePlannedSpending(event) {
     $('#planned-save-btn').prop('disabled', true).attr('aria-busy', 'true');
     try {
         await $.ajax({
-            url: '/api/planned-spending/' + encodeURIComponent(plannedView.editingId),
-            method: 'PUT',
+            url: creating
+                ? '/api/planned-spending'
+                : '/api/planned-spending/' + encodeURIComponent(plannedView.editingId),
+            method: creating ? 'POST' : 'PUT',
             contentType: 'application/json',
             dataType: 'json',
             data: JSON.stringify(values)
         });
         rememberPlannedDraft(values);
-        toast('Planned spending updated.', 'success');
+        toast(creating ? 'Planned spending added.' : 'Planned spending updated.', 'success');
         closePlannedModal();
         await reload();
     } catch (xhr) {

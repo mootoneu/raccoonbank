@@ -175,3 +175,10 @@ Replaced the remaining module-level `let` variables with explicit per-view objec
 live in those objects too. `resetImportState()` now also resets the split-group counter, which was
 previously impossible. Updated the shared-state section of `docs/frontend.md`. A browser check
 of the transactions, spending/Planned and admin screens found no console errors.
+
+## F-19 — Planned "+" wrote a placeholder record immediately (Medium)
+
+The **+** button now opens the editor in create mode with the remembered draft and writes nothing.
+`savePlannedSpending()` POSTs only when the dialog was opened by **+**, otherwise it PUTs the
+existing item; the delete button is hidden for a new item and cancelling leaves the list untouched.
+Updated the README description and verified the add/save flow in a browser.
