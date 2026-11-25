@@ -4,7 +4,7 @@
    ========================================================================== */
 
 import { state, loadLedger, refreshTransactions } from './state.js';
-import { errorDetail, esc } from './utils.js';
+import { formatLocaleDate, errorDetail, esc } from './utils.js';
 import { initHomeView, renderHome, renderCashflow } from './view-home.js';
 import {
     initSpendingView, renderSpending, ensureSpendingAnchors, restoreSpendingFilters,
@@ -19,7 +19,7 @@ import { initImportView, resetImportState } from './view-import.js';
 
 function setTodayLabel() {
     const now = new Date();
-    $('#today-label').text(now.toLocaleDateString('en-GB', {
+    $('#today-label').text(formatLocaleDate(now, {
         weekday: 'long',
         day: 'numeric',
         month: 'long'

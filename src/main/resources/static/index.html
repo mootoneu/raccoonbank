@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="RaccoonBank — personal finance, kept in plain CSV files.">
     <title>RaccoonBank — Personal finance</title>
-    <link rel="stylesheet" href="/css/app.css?v=27">
+    <link rel="stylesheet" href="/css/app.css">
     <link rel="icon" type="image/x-icon" href="/img/raccoonbank.ico">
 </head>
 <body>
@@ -215,7 +215,7 @@
                         <thead>
                         <tr>
                             <th scope="col">Bank date</th>
-                            <th scope="col">Transaction</th>
+                            <th scope="col">Title</th>
                             <th scope="col">Category</th>
                             <th scope="col" class="col-type">Type</th>
                             <th scope="col" class="align-right">Amount</th>
@@ -242,7 +242,7 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
-                <h1>Spending, by category.</h1>
+                <h1>Spending, by category</h1>
                 <p id="spending-subtitle">Each bar is a day. Click a colored segment to see the transactions behind it.</p>
             </div>
             <div class="view-actions">
@@ -468,7 +468,7 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
-                <h1>Transactions.</h1>
+                <h1>Transactions</h1>
                 <p>Every saved transaction. Filter, sort, select and edit them.</p>
             </div>
         </div>
@@ -492,7 +492,7 @@
                     <input type="number" id="tx-filter-max" class="text-input tx-filter" step="0.01" min="0" inputmode="decimal" placeholder="No limit">
                 </label>
                 <label class="field" for="tx-filter-name">
-                    <span class="field-label">Name</span>
+                    <span class="field-label">Title</span>
                     <input type="search" id="tx-filter-name" class="text-input tx-filter" placeholder="Contains…" autocomplete="off">
                 </label>
                 <label class="field" for="tx-filter-description">
@@ -541,13 +541,13 @@
                             <button type="button" class="tx-sort">Bank date <span class="tx-sort-mark" aria-hidden="true"></span></button>
                         </th>
                         <th scope="col" data-sort="name">
-                            <button type="button" class="tx-sort">Name <span class="tx-sort-mark" aria-hidden="true"></span></button>
+                            <button type="button" class="tx-sort">Title <span class="tx-sort-mark" aria-hidden="true"></span></button>
                         </th>
                         <th scope="col" data-sort="description">
                             <button type="button" class="tx-sort">Description <span class="tx-sort-mark" aria-hidden="true"></span></button>
                         </th>
                         <th scope="col" data-sort="ref">
-                            <button type="button" class="tx-sort">Ref. <span class="tx-sort-mark" aria-hidden="true"></span></button>
+                            <button type="button" class="tx-sort">Reference <span class="tx-sort-mark" aria-hidden="true"></span></button>
                         </th>
                         <th scope="col" data-sort="category">
                             <button type="button" class="tx-sort">Category <span class="tx-sort-mark" aria-hidden="true"></span></button>
@@ -584,7 +584,7 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
-                <h1>Recurring costs.</h1>
+                <h1>Recurring costs</h1>
                 <p>Expected monthly costs, compared with the matching transactions saved for the current month.</p>
             </div>
         </div>
@@ -595,7 +595,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 8h6m-6 4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </div>
                 <div class="stat-body">
-                    <p class="stat-label">Total Expected</p>
+                    <p class="stat-label">Total expected</p>
                     <p class="stat-value" id="reccuring-total-expected">—</p>
                     <p class="stat-sub" id="reccuring-expected-sub">No recurring costs yet</p>
                 </div>
@@ -605,7 +605,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm0 0 2-3h12l2 3M8 13h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </div>
                 <div class="stat-body">
-                    <p class="stat-label">Total Spent</p>
+                    <p class="stat-label">Total spent</p>
                     <p class="stat-value" id="reccuring-total-spent">—</p>
                     <p class="stat-sub" id="reccuring-spent-sub">Current month</p>
                 </div>
@@ -615,7 +615,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 8h7.5a2.5 2.5 0 0 1 0 5H9.5a2.5 2.5 0 0 0 0 5H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </div>
                 <div class="stat-body">
-                    <p class="stat-label">Total Remaining</p>
+                    <p class="stat-label">Total remaining</p>
                     <p class="stat-value" id="reccuring-total-remaining">—</p>
                     <p class="stat-sub" id="reccuring-remaining-sub">Expected minus spent</p>
                 </div>
@@ -660,10 +660,10 @@
                 <table class="recent-table reccuring-table" id="reccuring-table">
                     <thead>
                     <tr>
-                        <th scope="col">Expected Day</th>
+                        <th scope="col">Expected day</th>
                         <th scope="col">Title</th>
                         <th scope="col">Category</th>
-                        <th scope="col" class="align-right">Expected Amount</th>
+                        <th scope="col" class="align-right">Expected amount</th>
                         <th scope="col" class="align-right">Spent Amount</th>
                         <th scope="col" class="col-action"><span class="visually-hidden">Actions</span></th>
                     </tr>
@@ -687,7 +687,7 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
-                <h1>Administration.</h1>
+                <h1>Administration</h1>
                 <p>Add categories and groups, and manage the identifiers used in your ledger.</p>
             </div>
         </div>
@@ -1019,6 +1019,6 @@
 
 <script src="/vendor/jquery-3.7.1.min.js"></script>
 <script src="/vendor/d3-7.9.0.min.js"></script>
-<script type="module" src="/js/app.js?v=35"></script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

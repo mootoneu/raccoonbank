@@ -4,7 +4,7 @@
    ========================================================================== */
 
 import { state, CATEGORY_NONE, getCategory, refreshReccuring } from './state.js';
-import { plural, categoryChip, errorDetail, esc, isReccuringCost, keepSelection, money,
+import { formatLocaleDate, plural, categoryChip, errorDetail, esc, isReccuringCost, keepSelection, money,
     normalizeReccuringTitle, reccuringSpent, toNumber, toast } from './utils.js';
 
 function findReccuring(id) {
@@ -57,7 +57,7 @@ function renderReccuringSummary(costs) {
     const expected = d3.sum(costEntries, cost => toNumber(cost.amount));
     const spent = d3.sum(costEntries, cost => reccuringSpent(cost.title));
     const remaining = expected - spent;
-    const monthLabel = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const monthLabel = formatLocaleDate(new Date(), { month: 'long', year: 'numeric' });
 
     $('#reccuring-total-expected')
         .text(money.format(expected))

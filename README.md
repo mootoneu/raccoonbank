@@ -449,6 +449,12 @@ expression parser are separate modules; `app.js` wires them together. See
 [docs/frontend.md](docs/frontend.md) for the module map and dependency rules. Use
 [docs/checklist.md](docs/checklist.md) when changing behaviour, endpoints or data files.
 
+The UI uses one locale and currency (`en-GB` and EUR, defined as `LOCALE`/`CURRENCY` in
+`utils.js`). Column names are consistently **Title**, **Description** and **Reference** (the
+`Bill_Id` column). Amounts use a plain numeric field in the transaction editor; the Planned editor
+accepts a simple arithmetic expression such as `100 + 20` and evaluates it on Enter. Static assets
+rely on the server's `Cache-Control: no-cache` header, so their URLs carry no manual version query.
+
 ## Project layout
 
 ```

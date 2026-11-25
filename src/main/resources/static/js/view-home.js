@@ -5,7 +5,7 @@ import { CHART } from './chart-colors.js';
    ========================================================================== */
 
 import { state, getCategory, categoryKey, groupCategory } from './state.js';
-import { plural, categoryChip, compactMoney, esc, formatDate, money, monthKey, parseIsoDate,
+import { formatLocaleDate, plural, categoryChip, compactMoney, esc, formatDate, money, monthKey, parseIsoDate,
     safeColor, signedMoney, toNumber, truncate } from './utils.js';
 import { amountCell, dateCell, titleCell, typeCell } from './transaction-cells.js';
 
@@ -43,7 +43,7 @@ function renderStats() {
 
     $('#stat-spent').text(money.format(spent));
     $('#stat-income').text(money.format(income));
-    $('#stat-month-label').text(now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+    $('#stat-month-label').text(formatLocaleDate(now, { month: 'long', year: 'numeric' }));
 
     const usedCategories = new Set(
         transactions.map(transaction => Number(transaction.categoryId) || 0));
@@ -229,8 +229,8 @@ function buildCashflowModel() {
         const date = new Date(start.getFullYear(), start.getMonth() + index, 1);
         return {
             key: monthKey(date),
-            label: date.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }),
-            fullLabel: date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+            label: formatLocaleDate(date, { month: 'short', year: '2-digit' }),
+            fullLabel: formatLocaleDate(date, { month: 'long', year: 'numeric' }),
             earned: 0,
             spent: 0
         };
@@ -265,8 +265,8 @@ function buildCashflowModel() {
         earned: earned,
         spent: spent,
         net: earned - spent,
-        startLabel: start.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }),
-        endLabel: last.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+        startLabel: formatLocaleDate(start, { month: 'short', year: 'numeric' }),
+        endLabel: formatLocaleDate(last, { month: 'short', year: 'numeric' })
     };
 }
 

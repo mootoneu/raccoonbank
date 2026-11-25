@@ -182,3 +182,11 @@ The **+** button now opens the editor in create mode with the remembered draft a
 `savePlannedSpending()` POSTs only when the dialog was opened by **+**, otherwise it PUTs the
 existing item; the delete button is hidden for a new item and cancelling leaves the list untouched.
 Updated the README description and verified the add/save flow in a browser.
+
+## F-20 — Copy and formatting inconsistencies (Low)
+
+Adopted **Title** / **Description** / **Reference** in tables and filters, made page headings
+sentence case without trailing periods, changed the recurring summary labels to sentence case,
+and removed the manual `?v=` cache-busting query strings (the server already sends `no-cache`).
+Centralised the locale and currency in `utils.js` (`LOCALE`, `CURRENCY`, `formatLocaleDate`) and
+replaced the repeated literal `en-GB` calls; documented the two amount-input behaviours.

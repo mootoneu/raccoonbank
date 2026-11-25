@@ -23,14 +23,23 @@ export const STORAGE_KEYS = Object.freeze({
     plannedSpendingDraft: 'raccoonbank.planned-spending.draft'
 });
 
-export const money = new Intl.NumberFormat('en-GB', {
+/** The app is a single-user tool: one locale and one currency throughout. */
+export const LOCALE = 'en-GB';
+export const CURRENCY = 'EUR';
+
+/** Use this instead of calling toLocaleDateString with a literal locale. */
+export function formatLocaleDate(date, options) {
+    return date.toLocaleDateString(LOCALE, options);
+}
+
+export const money = new Intl.NumberFormat(LOCALE, {
     style: 'currency',
-    currency: 'EUR',
+    currency: CURRENCY,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
 });
 
-const longDate = new Intl.DateTimeFormat('en-GB', {
+const longDate = new Intl.DateTimeFormat(LOCALE, {
     day: 'numeric',
     month: 'long',
     year: 'numeric'

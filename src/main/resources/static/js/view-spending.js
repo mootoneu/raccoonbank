@@ -12,7 +12,7 @@ import {
     closeSpendingDetail
 } from './spending-detail.js';
 import { openTransactionModal } from './transaction-editor.js';
-import { plural, EARNED_COLOR, OVERSPEND_COLOR, STORAGE_KEYS, categoryPalette, compactMoney,
+import { formatLocaleDate, plural, EARNED_COLOR, OVERSPEND_COLOR, STORAGE_KEYS, categoryPalette, compactMoney,
     esc, formatLongDate, isoDay, isReccuringCost, isReccuringGain, money, monthKey,
     normalizeReccuringTitle, parseIsoDate, readStoredState, reccuringSpent,
     safeColor, signedMoney, storeState, tooltipX, toNumber } from './utils.js';
@@ -256,7 +256,7 @@ function buildSpendingModel() {
         const days = new Date(year, month, 0).getDate();
         start = first;
         end = new Date(year, month, 1);
-        periodLabel = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        periodLabel = formatLocaleDate(first, { month: 'long', year: 'numeric' });
         rangeTag = periodLabel;
         unit = 'day';
         buckets = Array.from({ length: days }, (_, index) => {
@@ -274,8 +274,8 @@ function buildSpendingModel() {
             const date = new Date(year, index, 1);
             return spendingBucket(
                 monthKey(date),
-                date.toLocaleDateString('en-GB', { month: 'short' }),
-                date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+                formatLocaleDate(date, { month: 'short' }),
+                formatLocaleDate(date, { month: 'long', year: 'numeric' }));
         });
     } else {
         const firstYear = bounds.minYear === null ? new Date().getFullYear() : bounds.minYear;
@@ -448,7 +448,7 @@ function renderSpendingStats(model) {
     const remainingRecurring = recurringExpected - recurringSpent;
     const totalGains =  d3.sum(state.reccuringCosts.filter(isReccuringGain), cost => toNumber(cost.amount));
     const toSpend =  totalGains - model.total + remainingRecurring;
-    const monthLabel = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const monthLabel = formatLocaleDate(new Date(), { month: 'long', year: 'numeric' });
     const spentPlanned = state.plannedSpending.filter(item => item.isSpent === true);
     const plannedSpent = d3.sum(spentPlanned, item => toNumber(item.amount));
 
