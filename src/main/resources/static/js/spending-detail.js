@@ -6,7 +6,8 @@
    ========================================================================== */
 
 import { state, categoryKey, groupCategory, getCategory } from './state.js';
-import { esc, formatDate, money, safeColor } from './utils.js';
+import { plural, esc, formatDate, money, safeColor } from './utils.js';
+import { dateCell, titleCell, typeCell } from './transaction-cells.js';
 
 /* ----------------------------------------------------------------------
    Spending grouping (category or category group)
@@ -81,7 +82,7 @@ export function renderSpendingDetail() {
     const category = spendingDisplayCategory(selection.key);
     const total = d3.sum(items, entry => entry.amount);
     const preposition = model.range === 'month' ? 'on' : 'in';
-    const summary = items.length + (items.length === 1 ? ' transaction ' : ' transactions ')
+    const summary = plural(items.length, 'transaction ', 'transactions ')
         + preposition + ' ' + bucket.fullLabel;
 
     $('#detail-bucket').text('· ' + bucket.fullLabel);
@@ -105,20 +106,16 @@ export function renderSpendingDetail() {
                 + esc(notes.join(' · ')) + '</div>'
             : '';
         return '<tr>'
-            + '<td class="date-cell">' + esc(formatDate(transaction.bankDate)) + '</td>'
-            + '<td><div class="tx-title" title="' + esc(transaction.title) + '">'
-                + esc(transaction.title) + '</div>' + note + '</td>'
+            + dateCell(transaction.bankDate)
+            + titleCell(transaction, note)
             + '<td class="date-cell detail-real-date">' + esc(formatDate(transaction.realDate)) + '</td>'
-            + '<td class="col-type"><span class="type-tag">'
-                + esc(transaction.paymentType || '—') + '</span></td>'
+            + typeCell(transaction.paymentType)
             + '<td class="align-right"><span class="amount negative">'
                 + esc(money.format(-entry.amount)) + '</span></td>'
             + '<td class="col-action"><button type="button" class="icon-btn detail-edit-btn"'
                 + ' data-id="' + Number(transaction.id) + '"'
                 + ' aria-label="Edit transaction ' + esc(transaction.title) + '" title="Edit transaction">'
-                + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"'
-                + ' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"'
-                + ' stroke-linecap="round"/></svg></button></td>'
+                + '<svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>'
             + '</tr>';
     }).join(''));
 

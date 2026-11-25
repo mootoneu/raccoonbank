@@ -12,12 +12,10 @@ import {
     closeSpendingDetail
 } from './spending-detail.js';
 import { openTransactionModal } from './transaction-editor.js';
-import {
-    EARNED_COLOR, OVERSPEND_COLOR, STORAGE_KEYS, categoryPalette, compactMoney,
+import { plural, EARNED_COLOR, OVERSPEND_COLOR, STORAGE_KEYS, categoryPalette, compactMoney,
     esc, formatLongDate, isoDay, isReccuringCost, isReccuringGain, money, monthKey,
     normalizeReccuringTitle, parseIsoDate, readStoredState, reccuringSpent,
-    safeColor, signedMoney, storeState, toNumber
-} from './utils.js';
+    safeColor, signedMoney, storeState, tooltipX, toNumber } from './utils.js';
 
 /* --------------------------------------------------------------------------
    Source data and bounds
@@ -472,7 +470,7 @@ function renderSpendingStats(model) {
     $('#spending-to-spend-sub').text('Expected gain of '+money.format(totalGains));
     $('#spending-planned-spent').text(money.format(plannedSpent));
     $('#spending-planned-spent-sub').text(spentPlanned.length
-        ? spentPlanned.length + (spentPlanned.length === 1 ? ' item marked as spent' : ' items marked as spent')
+        ? plural(spentPlanned.length, 'item marked as spent', 'items marked as spent')
         : 'No planned items marked as spent');
 }
 
@@ -780,12 +778,12 @@ function renderHistogram(model) {
                     + '<span class="tt-value">' + esc(money.format(segment.amount))
                     + (segment.recurring
                         ? ' expected' + (count > 1 ? ' · ' + count + ' costs' : '')
-                        : ' · ' + count + (count === 1 ? ' transaction' : ' transactions')) + '</span>')
+                        : ' · ' + plural(count, 'transaction', 'transactions')) + '</span>')
                 .style('opacity', 1);
         })
         .on('mousemove', function (event) {
             tooltip
-                .style('left', Math.min(Math.max(event.clientX, 90), window.innerWidth - 90) + 'px')
+                .style('left', tooltipX(event) + 'px')
                 .style('top', Math.max(event.clientY, 70) + 'px');
         })
         .on('mouseleave', function (event, segment) {
@@ -924,7 +922,7 @@ function drawEarningsLine(root, model, x, y) {
         })
         .on('mousemove', function (event) {
             tooltip
-                .style('left', Math.min(Math.max(event.clientX, 90), window.innerWidth - 90) + 'px')
+                .style('left', tooltipX(event) + 'px')
                 .style('top', Math.max(event.clientY, 70) + 'px');
         })
         .on('mouseleave', function () {

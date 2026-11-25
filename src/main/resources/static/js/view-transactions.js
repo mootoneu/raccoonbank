@@ -6,10 +6,9 @@
 import {
     state, adminGroups, CATEGORY_NONE, categoryGroupId, getCategory, refreshReccuring
 } from './state.js';
-import {
-    STORAGE_KEYS, categoryChip, errorDetail, esc, fillSelect, formatDate, money,
-    normalizeReccuringTitle, readStoredState, storeState, toNumber, toast
-} from './utils.js';
+import { plural, STORAGE_KEYS, categoryChip, errorDetail, esc, fillSelect,
+    normalizeReccuringTitle, readStoredState, storeState, toast } from './utils.js';
+import { amountCell, dateCell, titleCell } from './transaction-cells.js';
 import { openTransactionModal } from './transaction-editor.js';
 import { renderReccuring } from './view-reccuring.js';
 
@@ -171,8 +170,7 @@ function renderTransactions() {
 
     state.transactionVisible = pageRows.map(transaction => Number(transaction.id));
     $('#tx-body').html(pageRows.map(renderTransactionRow).join(''));
-    $('#tx-count').text(visible.length + ' of ' + state.transactions.length
-        + (state.transactions.length === 1 ? ' transaction' : ' transactions'));
+    $('#tx-count').text(visible.length + ' of ' + plural(state.transactions.length, 'transaction', 'transactions'));
     $('#tx-empty').prop('hidden', visible.length > 0);
 
     $('#tx-pagination').prop('hidden', pageCount === 1);
@@ -190,18 +188,16 @@ function renderTransactions() {
 function renderTransactionRow(transaction) {
     const id = Number(transaction.id);
     const selected = state.transactionSelection.has(id);
-    const amount = toNumber(transaction.amount);
     const description = String(transaction.description || '');
     return '<tr class="tx-row' + (selected ? ' is-selected' : '') + '" data-id="' + id + '">'
         + '<td class="col-select"><input type="checkbox" class="tx-select" data-id="' + id + '"'
             + (selected ? ' checked' : '') + ' aria-label="Select ' + esc(transaction.title) + '"></td>'
-        + '<td class="date-cell">' + esc(formatDate(transaction.bankDate)) + '</td>'
-        + '<td><div class="tx-title" title="' + esc(transaction.title) + '">' + esc(transaction.title) + '</div></td>'
+        + dateCell(transaction.bankDate)
+        + titleCell(transaction, '')
         + '<td><div class="tx-sub" title="' + esc(description) + '">' + esc(description) + '</div></td>'
         + '<td class="tx-ref">' + esc(transaction.billId || '') + '</td>'
         + '<td>' + categoryChip(getCategory(transaction.categoryId)) + '</td>'
-        + '<td class="align-right"><span class="amount ' + (amount < 0 ? 'negative' : 'positive') + '">'
-            + esc(money.format(amount)) + '</span></td>'
+        + amountCell(transaction.amount)
         + '<td class="col-action"><div class="tx-actions">'
             + '<button type="button" class="icon-btn tx-reccuring-btn" data-id="' + id + '"'
             + ' aria-label="Set recurring cost for ' + esc(transaction.title) + '" title="Set recurring">'
@@ -210,9 +206,7 @@ function renderTransactionRow(transaction) {
             + ' stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></button>'
             + '<button type="button" class="icon-btn tx-modal-edit-btn" data-id="' + id + '"'
             + ' aria-label="Edit transaction ' + esc(transaction.title) + '" title="Edit transaction">'
-            + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"'
-            + ' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"'
-            + ' stroke-linecap="round"/></svg></button>'
+            + '<svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>'
             + '</div></td>'
         + '</tr>';
 }
@@ -326,7 +320,7 @@ async function applyBulkCategory() {
     }
     const categoryId = Number(choice);
     const label = getCategory(categoryId).name;
-    const count = ids.length + (ids.length === 1 ? ' transaction' : ' transactions');
+    const count = plural(ids.length, 'transaction', 'transactions');
     if (!window.confirm('Set the category of ' + count + ' to “' + label + '”?')) {
         return;
     }
@@ -342,7 +336,7 @@ async function applyBulkCategory() {
             data: JSON.stringify({ ids: ids, categoryId: categoryId })
         });
         state.transactionSelection.clear();
-        toast(result.updated + (result.updated === 1 ? ' transaction' : ' transactions')
+        toast(plural(result.updated, 'transaction', 'transactions')
             + ' set to “' + label + '”.', 'success');
         await afterChange();
     } catch (xhr) {

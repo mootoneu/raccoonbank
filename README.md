@@ -263,7 +263,7 @@ category id.
 
 ```bash
 mvnw.cmd test          # 126 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
-node --test src/test/js/*.test.mjs   # 4 Node tests for expressions and the ES module graph
+node --test src/test/js/*.test.mjs   # 6 Node tests for expressions, shared helpers and the ES module graph
 mvnw.cmd package       # executable jar in target/
 java -jar target/raccoonbank-1.0.0.jar
 ```
@@ -380,6 +380,10 @@ contain any text, not only digits.
 | `POST` | `/api/reccuring-costs` | Create a cost from `{"day": 5, "title": "RENT", "amount": -800.00, "categoryId": 100}` |
 | `PUT` | `/api/reccuring-costs/{id}` | Update the cost identified by its stable id |
 | `DELETE` | `/api/reccuring-costs/{id}` | Delete the cost identified by its stable id |
+
+There is one transaction editor for saved transactions: the **Edit** dialog in the Transactions
+view. The pencil button in a Spending detail row opens the same dialog, so category, description,
+reference and amount are edited in the same place everywhere.
 
 The transaction editor's **Split** action keeps the two amounts in sync in the browser, and the
 API enforces the same rule: the edited amount plus the split amount must equal the original

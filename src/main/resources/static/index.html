@@ -9,6 +9,24 @@
     <link rel="icon" type="image/x-icon" href="/img/raccoonbank.ico">
 </head>
 <body>
+<!-- One definition per icon; views reuse these with <use href="#..."> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="i-pencil" viewBox="0 0 24 24">
+        <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24">
+        <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-import" viewBox="0 0 24 24">
+        <path d="M12 3v11m0-11 4 4m-4-4L8 7M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+</svg>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
@@ -32,7 +50,7 @@
                 Stored on this computer
             </span>
             <button type="button" class="btn btn-primary btn-sm" id="import-btn-header">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0-11 4 4m-4-4L8 7M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>
                 <span>Import OFX</span>
             </button>
         </div>
@@ -49,7 +67,7 @@
             <div class="hero-copy">
                 <div class="hero-actions">
                     <button type="button" class="btn btn-primary" id="import-btn">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0-11 4 4m-4-4L8 7M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>
                         Import OFX
                     </button>
                     <a class="btn btn-ghost" href="#transactions-card">View transactions</a>
@@ -158,7 +176,7 @@
                         </label>
                         <button type="button" class="card-link" id="chart-view-all">
                             View all spending
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
                         </button>
                     </div>
                 </div>
@@ -221,7 +239,7 @@
         <div class="view-head spending-head">
             <div class="view-heading">
                 <button type="button" class="link-btn" id="spending-back-home">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
                 <h1>Spending, by category.</h1>
@@ -229,7 +247,7 @@
             </div>
             <div class="view-actions">
                 <button type="button" class="btn btn-ghost" id="spending-import-btn">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0-11 4 4m-4-4L8 7M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>
                     Import OFX
                 </button>
             </div>
@@ -348,11 +366,11 @@
                 </div>
                 <div class="period-nav" id="period-nav">
                     <button type="button" class="period-btn" id="period-prev" aria-label="Previous period">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     </button>
                     <span class="period-label" id="period-label">—</span>
                     <button type="button" class="period-btn" id="period-next" aria-label="Next period">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
                     </button>
                 </div>
             </div>
@@ -403,16 +421,16 @@
                     <span class="detail-total" id="detail-total">—</span>
                     <div class="detail-period-nav" role="group" aria-label="Change period">
                         <button type="button" class="btn btn-ghost btn-sm" id="detail-prev" aria-label="Previous period with transactions" disabled>
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                             Previous
                         </button>
                         <button type="button" class="btn btn-ghost btn-sm" id="detail-next" aria-label="Next period with transactions" disabled>
                             Next
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>
                         </button>
                     </div>
                     <button type="button" class="icon-btn" id="detail-close" aria-label="Close transaction details">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                        <svg aria-hidden="true"><use href="#i-close"/></svg>
                     </button>
                 </div>
             </div>
@@ -447,7 +465,7 @@
         <div class="view-head">
             <div class="view-heading">
                 <button type="button" class="link-btn" id="transactions-back-home">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
                 <h1>Transactions.</h1>
@@ -563,7 +581,7 @@
         <div class="view-head">
             <div class="view-heading">
                 <button type="button" class="link-btn" id="reccuring-back-home">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
                 <h1>Recurring costs.</h1>
@@ -666,7 +684,7 @@
         <div class="view-head">
             <div class="view-heading">
                 <button type="button" class="link-btn" id="admin-back-home">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
                 <h1>Administration.</h1>
@@ -774,7 +792,7 @@
         <div class="view-head">
             <div class="view-heading">
                 <button type="button" class="link-btn" id="back-home">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     Back to home
                 </button>
                 <h1>Review your import</h1>
@@ -878,8 +896,7 @@
                 <p class="modal-sub" id="planned-modal-sub">Change the details or remove this item.</p>
             </div>
             <button type="button" class="icon-btn" id="planned-modal-close" aria-label="Close dialog">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"
-                    fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                <svg aria-hidden="true"><use href="#i-close"/></svg>
             </button>
         </div>
         <form id="planned-form" class="modal-body">
@@ -926,8 +943,7 @@
                 <p class="modal-sub" id="transaction-modal-sub">Change the details of this transaction or split it into two.</p>
             </div>
             <button type="button" class="icon-btn" id="transaction-modal-close" aria-label="Close dialog">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"
-                    fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                <svg aria-hidden="true"><use href="#i-close"/></svg>
             </button>
         </div>
         <form id="transaction-form" class="modal-body">

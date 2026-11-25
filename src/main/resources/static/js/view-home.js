@@ -5,10 +5,9 @@ import { CHART } from './chart-colors.js';
    ========================================================================== */
 
 import { state, getCategory, categoryKey, groupCategory } from './state.js';
-import {
-    categoryChip, compactMoney, esc, formatDate, money, monthKey, parseIsoDate,
-    safeColor, signedMoney, toNumber, truncate
-} from './utils.js';
+import { plural, categoryChip, compactMoney, esc, formatDate, money, monthKey, parseIsoDate,
+    safeColor, signedMoney, toNumber, truncate } from './utils.js';
+import { amountCell, dateCell, titleCell, typeCell } from './transaction-cells.js';
 
 /* --------------------------------------------------------------------------
    Dashboard
@@ -40,7 +39,7 @@ function renderStats() {
         .text(money.format(balance))
         .toggleClass('negative', balance < 0);
     $('#stat-tx-count').text(
-        transactions.length + (transactions.length === 1 ? ' transaction saved' : ' transactions saved'));
+        plural(transactions.length, 'transaction saved', 'transactions saved'));
 
     $('#stat-spent').text(money.format(spent));
     $('#stat-income').text(money.format(income));
@@ -49,7 +48,7 @@ function renderStats() {
     const usedCategories = new Set(
         transactions.map(transaction => Number(transaction.categoryId) || 0));
     $('#stat-category-count').text(
-        usedCategories.size + (usedCategories.size === 1 ? ' category in use' : ' categories in use'));
+        plural(usedCategories.size, 'category in use', 'categories in use'));
 }
 function renderRecentTransactions() {
     const transactions = state.transactions;
@@ -67,7 +66,6 @@ function renderRecentTransactions() {
 
     const rows = transactions.map(transaction => {
         const category = getCategory(transaction.categoryId);
-        const amount = toNumber(transaction.amount);
         const description = transaction.description
             ? '<div class="tx-sub" title="' + esc(transaction.description) + '">'
                 + esc(transaction.description) + '</div>'
@@ -75,14 +73,11 @@ function renderRecentTransactions() {
                 ? '<div class="tx-sub">Real date · ' + esc(formatDate(transaction.realDate)) + '</div>'
                 : '');
         return '<tr>'
-            + '<td class="date-cell">' + esc(formatDate(transaction.bankDate)) + '</td>'
-            + '<td><div class="tx-title" title="' + esc(transaction.title) + '">'
-                + esc(transaction.title) + '</div>' + description + '</td>'
+            + dateCell(transaction.bankDate)
+            + titleCell(transaction, description)
             + '<td>' + categoryChip(category) + '</td>'
-            + '<td class="col-type"><span class="type-tag">'
-                + esc(transaction.paymentType || '—') + '</span></td>'
-            + '<td class="align-right"><span class="amount ' + (amount < 0 ? 'negative' : 'positive') + '">'
-                + esc(money.format(amount)) + '</span></td>'
+            + typeCell(transaction.paymentType)
+            + amountCell(transaction.amount)
             + '</tr>';
     }).join('');
 

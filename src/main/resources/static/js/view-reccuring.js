@@ -4,10 +4,8 @@
    ========================================================================== */
 
 import { state, CATEGORY_NONE, getCategory, refreshReccuring } from './state.js';
-import {
-    categoryChip, errorDetail, esc, isReccuringCost, keepSelection, money,
-    normalizeReccuringTitle, reccuringSpent, toNumber, toast
-} from './utils.js';
+import { plural, categoryChip, errorDetail, esc, isReccuringCost, keepSelection, money,
+    normalizeReccuringTitle, reccuringSpent, toNumber, toast } from './utils.js';
 
 function findReccuring(id) {
     return state.reccuringCosts.find(cost => Number(cost.id) === Number(id));
@@ -44,9 +42,7 @@ function renderReccuringRow(cost) {
         + '<td class="col-action"><div class="reccuring-actions">'
             + '<button type="button" class="icon-btn reccuring-edit" data-id="' + Number(cost.id) + '"'
             + ' aria-label="Edit ' + esc(title) + '" title="Edit recurring cost">'
-            + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"'
-            + ' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"'
-            + ' stroke-linecap="round"/></svg></button>'
+            + '<svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>'
             + '<button type="button" class="icon-btn reccuring-delete" data-id="' + Number(cost.id) + '"'
             + ' aria-label="Delete ' + esc(title) + '" title="Delete recurring cost">'
             + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2m-8 0 1 13h8l1-13"'
@@ -73,7 +69,7 @@ function renderReccuringSummary(costs) {
         .text(money.format(remaining))
         .toggleClass('negative', remaining < 0);
     $('#reccuring-expected-sub').text(costEntries.length
-        ? costEntries.length + (costEntries.length === 1 ? ' recurring cost' : ' recurring costs')
+        ? plural(costEntries.length, 'recurring cost', 'recurring costs')
             + ' · ' + monthLabel
         : 'No recurring costs yet');
     $('#reccuring-spent-sub').text('Matching transactions · ' + monthLabel);

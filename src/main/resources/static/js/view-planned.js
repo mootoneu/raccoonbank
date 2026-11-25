@@ -7,10 +7,8 @@
    ========================================================================== */
 
 import { state, getCategory, refreshPlannedSpending } from './state.js';
-import {
-    STORAGE_KEYS, categoryPalette, collapseSpaces, errorDetail, esc, formatDate, money, monthKey,
-    parseIsoDate, readStoredState, storeState, toast, toNumber
-} from './utils.js';
+import { plural, STORAGE_KEYS, categoryPalette, collapseSpaces, errorDetail, esc, formatDate, money, monthKey,
+    parseIsoDate, readStoredState, storeState, toast, toNumber } from './utils.js';
 import { evaluateArithmeticExpression } from './expression.js';
 
 let editingPlannedId = null;
@@ -72,7 +70,7 @@ export function renderPlannedSpending() {
     $('#planned-spending-cards').prop('hidden', items.length === 0);
     $('#planned-spending-empty').prop('hidden', items.length > 0);
     $('#planned-section-sub').text(items.length
-        ? items.length + (items.length === 1 ? ' item' : ' items') + ' · ordered by due date'
+        ? plural(items.length, 'item', 'items') + ' · ordered by due date'
         : 'Upcoming one-off spending');
 }
 

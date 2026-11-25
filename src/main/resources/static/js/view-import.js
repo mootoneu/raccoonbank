@@ -4,10 +4,8 @@
    ========================================================================== */
 
 import { state, CATEGORY_NONE, getCategory } from './state.js';
-import {
-    MAX_FILE_SIZE, categoryOptions, categoryPalette, errorDetail, esc, importRowKey,
-    money, normalizeRuleText, toast
-} from './utils.js';
+import { balanceAmounts, plural, MAX_FILE_SIZE, categoryOptions, categoryPalette, errorDetail,
+    esc, importRowKey, money, normalizeRuleText, toast } from './utils.js';
 
 /* Split rows are linked by a generated group id; the counter only ever grows
    so that ids stay unique even after the file is re-imported. */
@@ -110,7 +108,7 @@ function showImportResult(transactions) {
 function updateImportSubtitle(remaining) {
     const total = state.importOriginalCount || remaining;
     const countText = remaining === total
-        ? remaining + (remaining === 1 ? ' transaction' : ' transactions')
+        ? plural(remaining, 'transaction', 'transactions')
         : remaining + ' of ' + total + ' transactions';
     $('#import-subtitle').text(
         countText + ' from ' + state.importFileName
@@ -146,8 +144,7 @@ function renderWarnings(warnings) {
     }
     const items = warnings.map(warning => '<li>' + esc(warning) + '</li>').join('');
     $warnings.html(
-        '<div><strong>' + warnings.length
-        + (warnings.length === 1 ? ' line could not be imported.' : ' lines could not be imported.')
+        '<div><strong>' + plural(warnings.length, 'line could not be imported.', 'lines could not be imported.')
         + '</strong><ul>' + items + '</ul></div>'
     ).prop('hidden', false);
 }
@@ -306,22 +303,12 @@ function syncSplitAmounts(input) {
         return;
     }
 
-    const amountOf = element => {
-        const raw = String(element.value || '').trim();
-        if (raw === '') {
-            return 0;
-        }
-        const value = Number(raw);
-        return Number.isFinite(value) ? value : 0;
-    };
-
-    let sum = 0;
-    $amounts.each(function () {
-        sum += amountOf(this);
-    });
-
-    const $target = input === $amounts[0] ? $amounts.last() : $amounts.first();
-    const next = Math.round((amountOf($target[0]) + total - sum) * 100) / 100;
+    const values = $amounts.map(function () {
+        return this.value;
+    }).get();
+    const firstEdited = input === $amounts[0];
+    const $target = firstEdited ? $amounts.last() : $amounts.first();
+    const next = balanceAmounts(values, total, firstEdited ? values.length - 1 : 0);
     $target.val(next.toFixed(2)).removeClass('is-invalid');
 }
 
@@ -563,7 +550,7 @@ async function saveAll() {
     }
 
     const saved = Number(response.saved) || result.drafts.length;
-    toast(saved + (saved === 1 ? ' transaction added' : ' transactions added')
+    toast(plural(saved, 'transaction added', 'transactions added')
         + ' to transactions.csv.', 'success');
     resetImportState();
     setSaving(false);

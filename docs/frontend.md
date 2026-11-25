@@ -21,6 +21,7 @@ are globals inside every module. Everything else is imported explicitly.
 | `view-planned.js` | The Planned section: cards, totals, editor modal, remembered draft and arithmetic amount field. | `initPlannedView`, `renderPlannedSpending`, `closePlannedModal` |
 | `expression.js` | Dependency-free arithmetic parser used by the Planned amount field. | `evaluateArithmeticExpression` |
 | `chart-colors.js` | Single source for literal colours used by the SVG charts. | `CHART` |
+| `transaction-cells.js` | Shared date/title/type/amount table cells used by the dashboard, transactions table and detail panel. | `dateCell`, `titleCell`, `typeCell`, `amountCell` |
 | `view-transactions.js` | Transaction filters, sorting, selection and bulk category editing. Single-row edits open `transaction-editor.js`. | `initTransactionsView`, `renderTransactions`, `restoreTransactionFilters` |
 | `view-reccuring.js` | Recurring costs for the current month and their matching transactions. The file keeps the existing `reccuring` spelling used by the API and DOM ids. | `initReccuringView`, `renderReccuring` |
 | `view-admin.js` | Category creation, category id changes and category deletion. | `initAdminView`, `renderAdmin` |
@@ -45,10 +46,10 @@ state.js imports nothing
 - `view-*.js` import `state.js` and `utils.js`. They never import `app.js`. The transactions view
   also imports `renderReccuring` from the recurring view, because creating a recurring cost from
   a transaction refreshes that screen; this is the only view-to-view import.
-- `spending-detail.js`, `expression.js`, `chart-colors.js` and `transaction-editor.js` are plain
-  helper modules, not views. `view-spending.js` imports the detail helpers and the editor helper,
-  `view-transactions.js` imports the editor helper, and `view-planned.js` imports the parser.
-  None of the helpers imports a view, so the graph stays acyclic.
+- `spending-detail.js`, `expression.js`, `chart-colors.js`, `transaction-editor.js` and
+  `transaction-cells.js` are plain helper modules, not views. Several views import them, but none
+  of the helpers imports a view, so the graph stays acyclic. Repeated icons live in one SVG sprite
+  in `index.html`; `utils.js` owns `plural()`, `balanceAmounts()` and `tooltipX()`.
 - `app.js` imports the state, the utilities and all view modules. It is the only module that knows
   both the spending view and the Planned view; plans are rendered when the spending screen opens.
 

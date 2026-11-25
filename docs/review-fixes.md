@@ -158,3 +158,12 @@ receives `afterChange` from `app.js`; `state.editingTransactionId` and the inlin
 `utils.js` were removed along with their CSS. Updated the module map, callback table and README.
 A browser check confirmed the dialog opens from both the transactions table pencil and the
 spending detail pencil with no console errors.
+
+## F-17 — Repeated markup and logic (Low)
+
+Added an SVG sprite in `index.html` for the pencil, back/forward, import and close icons and
+replaced the 16 duplicated inline paths with `<use href="#...">`. `plural()` now handles the 21
+singular/plural ternaries, `balanceAmounts()` is shared by the modal split and the import table,
+`tooltipX()` replaces the histogram clamp, and `transaction-cells.js` provides the common table
+cells. Added Node tests for `plural()` and `balanceAmounts()`; a browser check confirmed the icons
+and detail-panel copy still render correctly.

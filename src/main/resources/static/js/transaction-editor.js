@@ -7,7 +7,7 @@
    ========================================================================== */
 
 import { state } from './state.js';
-import { errorDetail, formatDate, toNumber, toast } from './utils.js';
+import { balanceAmounts, errorDetail, formatDate, toNumber, toast } from './utils.js';
 
 let editingModalId = null;
 let editingModalTransaction = null;
@@ -90,17 +90,10 @@ function syncModalAmounts(input) {
     }
     const $primary = txEditField('edit', 'amount');
     const $split = txEditField('split', 'amount');
-    const $target = input === $primary[0] ? $split : $primary;
-    const amountOf = $field => {
-        const raw = String($field.val() || '').trim();
-        if (raw === '') {
-            return 0;
-        }
-        const value = Number(raw);
-        return Number.isFinite(value) ? value : 0;
-    };
-    const next = Math.round(
-        (amountOf($target) + splitTotal - amountOf($primary) - amountOf($split)) * 100) / 100;
+    const primaryEdited = input === $primary[0];
+    const $target = primaryEdited ? $split : $primary;
+    const next = balanceAmounts(
+        [$primary.val(), $split.val()], splitTotal, primaryEdited ? 1 : 0);
     $target.val(next.toFixed(2)).removeClass('is-invalid');
 }
 

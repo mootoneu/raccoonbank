@@ -280,6 +280,35 @@ export function keepSelection($select, value) {
    Shared whitespace rule
    -------------------------------------------------------------------------- */
 
+/** "1 transaction" / "3 transactions" without repeating the ternary in every view. */
+export function plural(count, singular, pluralForm) {
+    const word = Number(count) === 1 ? singular : (pluralForm || singular + 's');
+    return count + ' ' + word;
+}
+
+/**
+ * The value that keeps two (or more) amounts adding up to a fixed total:
+ * everything except the edited position is summed and subtracted from total.
+ */
+export function balanceAmounts(amounts, total, editedIndex) {
+    const numbers = amounts.map(value => {
+        const raw = String(value === null || value === undefined ? '' : value).trim();
+        if (raw === '') {
+            return 0;
+        }
+        const number = Number(raw);
+        return Number.isFinite(number) ? number : 0;
+    });
+    const others = numbers.reduce((sum, value) => sum + value, 0) - numbers[editedIndex];
+    return Math.round((total - others) * 100) / 100;
+}
+
+/** Screen-safe x for an absolutely positioned tooltip. */
+export function tooltipX(event, halfWidth) {
+    const half = halfWidth === undefined ? 90 : halfWidth;
+    return Math.min(Math.max(event.clientX, half), window.innerWidth - half);
+}
+
 /** Trims the ends and collapses inner whitespace runs to one space. */
 export function collapseSpaces(value) {
     return String(value === null || value === undefined ? '' : value)

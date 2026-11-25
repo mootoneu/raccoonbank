@@ -4,9 +4,7 @@
    ========================================================================== */
 
 import { state, CATEGORY_NONE, adminGroups } from './state.js';
-import {
-    collapseSpaces, DEFAULT_CATEGORY_COLOR, errorDetail, keepSelection, toast
-} from './utils.js';
+import { plural, collapseSpaces, DEFAULT_CATEGORY_COLOR, errorDetail, keepSelection, toast } from './utils.js';
 
 /* --------------------------------------------------------------------------
    Rendering
@@ -87,7 +85,7 @@ function renderDeleteHint() {
         return;
     }
     const count = transactionCount(id);
-    $hint.text(count + (count === 1 ? ' transaction' : ' transactions')
+    $hint.text(plural(count, 'transaction', 'transactions')
         + ' will move to ' + target.name + ' (id ' + replacement + ').');
 }
 
@@ -120,7 +118,7 @@ function renderAdminIdHint() {
         return;
     }
     const count = transactionCount(oldId);
-    $hint.text(count + (count === 1 ? ' transaction' : ' transactions')
+    $hint.text(plural(count, 'transaction', 'transactions')
         + ' will move from id ' + oldId + ' to ' + newId + '.');
 }
 
@@ -163,7 +161,7 @@ async function submitDeleteCategory(event) {
     }
     const count = transactionCount(id);
     const message = 'Delete “' + category.name + '” (id ' + id + ')?\n\n'
-        + count + (count === 1 ? ' transaction' : ' transactions')
+        + plural(count, 'transaction', 'transactions')
         + ' and any default rules using it will move to “' + target.name + '” (id ' + replacement
         + '). A backup is saved first.';
     if (!window.confirm(message)) {
@@ -177,10 +175,8 @@ async function submitDeleteCategory(event) {
             method: 'DELETE',
             dataType: 'json'
         });
-        toast('“' + category.name + '” deleted: ' + result.transactionsUpdated
-            + (result.transactionsUpdated === 1 ? ' transaction' : ' transactions')
-            + ' and ' + result.defaultCategoriesUpdated
-            + (result.defaultCategoriesUpdated === 1 ? ' default rule' : ' default rules')
+        toast('“' + category.name + '” deleted: ' + plural(result.transactionsUpdated, 'transaction', 'transactions')
+            + ' and ' + plural(result.defaultCategoriesUpdated, 'default rule', 'default rules')
             + ' moved to ' + target.name + '.', 'success');
         await onLedgerChanged();
     } catch (xhr) {
@@ -251,7 +247,7 @@ async function submitCategoryId(event) {
     const name = state.categoryById.get(oldId).name;
     const count = transactionCount(oldId);
     const message = 'Change the id of “' + name + '” from ' + oldId + ' to ' + newId + '?\n\n'
-        + count + (count === 1 ? ' transaction' : ' transactions')
+        + plural(count, 'transaction', 'transactions')
         + ' and any default rules using it will move to the new id. A backup is saved first.';
     if (!window.confirm(message)) {
         return;
@@ -268,9 +264,8 @@ async function submitCategoryId(event) {
         });
         $newId.val('');
         toast('Id changed from ' + change.oldId + ' to ' + change.newId + ': '
-            + change.transactionsUpdated + (change.transactionsUpdated === 1 ? ' transaction' : ' transactions')
-            + ' and ' + change.defaultCategoriesUpdated
-            + (change.defaultCategoriesUpdated === 1 ? ' default rule' : ' default rules') + ' updated.', 'success');
+            + plural(change.transactionsUpdated, 'transaction', 'transactions')
+            + ' and ' + plural(change.defaultCategoriesUpdated, 'default rule', 'default rules') + ' updated.', 'success');
         await onLedgerChanged();
     } catch (xhr) {
         toast(errorDetail(xhr), 'error');
