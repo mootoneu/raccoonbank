@@ -37,7 +37,7 @@ is worth keeping in mind.
 ## Features
 
 - **Dashboard** — total balance, monthly spending and income, a 24-month earnings-vs-spending
-  chart (with a 12/24/36-month switch), an all-time D3 donut chart by category, and the most
+  chart (with a 12/24/36-month switch), an all-time D3 donut chart by category, and the 20 most
   recent saved transactions.
 - **OFX import** — upload a bank statement and get an editable preview. Nothing is written
   until you press **Save all transactions**.

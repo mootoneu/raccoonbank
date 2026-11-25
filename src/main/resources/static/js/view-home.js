@@ -9,6 +9,9 @@ import { formatLocaleDate, plural, categoryChip, compactMoney, esc, formatDate, 
     safeColor, signedMoney, toNumber, truncate } from './utils.js';
 import { amountCell, dateCell, titleCell, typeCell } from './transaction-cells.js';
 
+/** The dashboard shows only the newest slice of the ledger. */
+const RECENT_TRANSACTION_LIMIT = 20;
+
 /* --------------------------------------------------------------------------
    Dashboard
    -------------------------------------------------------------------------- */
@@ -51,7 +54,7 @@ function renderStats() {
         plural(usedCategories.size, 'category in use', 'categories in use'));
 }
 function renderRecentTransactions() {
-    const transactions = state.transactions;
+    const transactions = state.transactions.slice(0, RECENT_TRANSACTION_LIMIT);
     const $body = $('#recent-body').empty();
     $('#recent-count').text(transactions.length);
 
