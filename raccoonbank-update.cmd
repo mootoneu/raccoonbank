@@ -7,7 +7,7 @@ cd /d "%~dp0"
 echo Updating RaccoonBank...
 echo.
 
-call mvn package -f "d:\Projects\raccoonbank\pom.xml" 
+call mvnw.cmd package
 set "EXIT_CODE=%ERRORLEVEL%"
 echo.
 

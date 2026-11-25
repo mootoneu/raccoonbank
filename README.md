@@ -261,10 +261,16 @@ category id.
 
 ```bash
 mvnw.cmd test          # 126 Java tests: CSV, OFX parser, import mapping, backups, migrations, services, REST flow
-node --test src/test/js/*.test.mjs   # 6 Node tests for expressions, shared helpers and the ES module graph
+npm run check           # node --check over all frontend ES modules
+npm test                # 6 Node tests for expressions, shared helpers and the ES module graph
 mvnw.cmd package       # executable jar in target/
 java -jar target/raccoonbank-1.0.0.jar
 ```
+
+`.editorconfig` and `.gitattributes` keep new files LF (Windows launcher scripts stay CRLF). A
+GitHub Actions workflow runs `mvnw verify` and the two npm scripts on every push and pull request.
+A Java formatter/checkstyle is deliberately not enforced yet; adding one would reformat the whole
+existing codebase.
 
 ## Data files
 

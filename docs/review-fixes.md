@@ -198,3 +198,13 @@ and Planned dialogs now remember their opener, keep Tab/Shift+Tab inside the dia
 open, and return focus to the opener when closed (including Escape and backdrop close). Documented
 the convention in `docs/frontend.md`. A browser check confirmed Tab stays inside the transaction
 dialog and Escape returns focus to the pencil button that opened it.
+
+## F-22 — Tooling and standards (Low)
+
+Added `.editorconfig` and `.gitattributes` (LF by default, CRLF for `.cmd`/`.bat`), a root
+`package.json` with `check`/`test` scripts, a `node --check` runner for all 15 frontend modules,
+and a GitHub Actions workflow running `mvnw verify` plus the npm scripts. `raccoonbank-update.cmd`
+now calls the included `mvnw.cmd` relative to the script directory, and the misspelled Python
+script was renamed to `migrate_transactions_split_title.py`. The Node helper tests written during
+F-17 are included here. A Java formatter/checkstyle was deliberately not introduced: it would
+reformat the whole existing codebase rather than just the findings.
