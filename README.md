@@ -95,7 +95,9 @@ mvnw.cmd spring-boot:run
 ./mvnw spring-boot:run
 ```
 
-Then open <http://localhost:8080>.
+Then open <https://localhost:8080>. The server runs HTTPS only and reads
+`D:/certs/msi2026.home.pem` and `D:/certs/msi2026.home-key.pem` by default;
+override those paths with `RACCOON_TLS_CERT` and `RACCOON_TLS_KEY`.
 
 On Windows you can also double-click `raccoonbank.cmd` instead of running Maven manually. It
 starts the server from the project root and keeps the console window open after the server stops,
@@ -418,7 +420,7 @@ Example preview response:
 Example batch save:
 
 ```bash
-curl -X POST http://localhost:8080/api/transactions \
+curl -X POST https://localhost:8080/api/transactions \
   -H "Content-Type: application/json" \
   -d '[{"categoryId":10,"paymentType":"DEBIT","amount":-42.15,
         "bankDate":"2026-10-13","realDate":"2026-10-12",

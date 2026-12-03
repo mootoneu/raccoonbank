@@ -27,7 +27,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** Exercises the 7-argument production update path through the real HTTP API. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                "server.ssl.enabled=false",
+                "server.servlet.session.cookie.secure=false"
+        })
 class TransactionEditIntegrationTest {
 
     private static final Path DATA_DIR = createTempDirectory();

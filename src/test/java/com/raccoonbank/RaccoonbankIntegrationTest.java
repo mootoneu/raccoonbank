@@ -33,7 +33,12 @@ import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                "server.ssl.enabled=false",
+                "server.servlet.session.cookie.secure=false"
+        })
 class RaccoonbankIntegrationTest {
 
     private static final Path DATA_DIR = createTempDirectory();

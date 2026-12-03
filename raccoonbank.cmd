@@ -5,7 +5,7 @@ setlocal
 cd /d "%~dp0"
 
 echo Starting RaccoonBank...
-echo Open http://localhost:8080 once the server is ready.
+echo Open https://localhost:8080 once the server is ready.
 echo Press Ctrl+C to stop the server.
 echo.
 
