@@ -16,6 +16,7 @@ import { initTransactionsView, renderTransactions, restoreTransactionFilters } f
 import { initReccuringView, renderReccuring } from './view-reccuring.js';
 import { initAdminView, renderAdmin } from './view-admin.js';
 import { initImportView, resetImportState } from './view-import.js';
+import { restoreExceptionalFilters } from './exceptional.js';
 
 function setTodayLabel() {
     const now = new Date();
@@ -195,6 +196,7 @@ async function afterLedgerChange() {
 }
 
 async function loadInitialData() {
+    restoreExceptionalFilters();
     try {
         await loadLedger();
         restoreSpendingFilters();

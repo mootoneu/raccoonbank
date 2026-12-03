@@ -167,6 +167,16 @@ class CategoryServiceTest {
     }
 
     @Test
+    void rejectsChangingTheReservedExceptionalId() {
+        categoryRepository.appendAll(List.of(Category.exceptionalExpanse()));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.changeId(Category.EXCEPTIONAL_EXPANSE_ID, 120));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.changeId(110, Category.EXCEPTIONAL_EXPANSE_ID));
+    }
+
+    @Test
     void deletesACategoryAndMovesItsReferencesToUncategorizedByDefault() {
         CategoryService.Deletion deletion = service.delete(110, 0);
 
@@ -193,6 +203,14 @@ class CategoryServiceTest {
     @Test
     void rejectsDeletingUncategorized() {
         assertThrows(IllegalArgumentException.class, () -> service.delete(0, 100));
+    }
+
+    @Test
+    void rejectsDeletingTheReservedExceptionalCategory() {
+        categoryRepository.appendAll(List.of(Category.exceptionalExpanse()));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.delete(Category.EXCEPTIONAL_EXPANSE_ID, 100));
     }
 
     @Test

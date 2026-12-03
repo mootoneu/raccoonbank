@@ -9,6 +9,14 @@ export const CATEGORY_NONE = Object.freeze({
     name: 'Uncategorized',
     color: '#C7C0B2'
 });
+/** Reserved category for exceptional expanses (see Category.java on the server). */
+export const CATEGORY_EXCEPTIONAL = Object.freeze({
+    id: 8888,
+    name: 'Exceptional expanse',
+    color: '#B9422C'
+});
+/** Pages that show statistics and therefore filter category 8888. */
+export const EXCEPTIONAL_VIEWS = Object.freeze(['home', 'spending', 'reccuring']);
 export const FALLBACK_COLOR = '#A8A29E';
 
 export const state = {
@@ -35,6 +43,8 @@ export const state = {
     transactionVisible: [],
     transactionFilterTimer: null,
     filtersRestored: { spending: false, transactions: false },
+    /** Per-page preference: true means category 8888 is included in the figures. */
+    exceptionalIncluded: { home: false, spending: false, reccuring: false },
     reccuringCosts: [],
     editingReccuring: null,
     plannedSpending: [],
@@ -121,13 +131,47 @@ export function getCategory(categoryId) {
 }
 
 /* --------------------------------------------------------------------------
+   Exceptional expanse selectors
+
+   Category 8888 is hidden by default because temporary gains made to pay for
+   an exceptional expanse make the normal statistics misleading. Each stats
+   page has its own opt-in toggle, stored separately in localStorage.
+   -------------------------------------------------------------------------- */
+
+export function isExceptional(transaction) {
+    return Number(transaction && transaction.categoryId) === CATEGORY_EXCEPTIONAL.id;
+}
+
+/** Ledger rows used by a stats page (all rows when that page opted in). */
+export function visibleTransactions(view) {
+    const transactions = Array.isArray(state.transactions) ? state.transactions : [];
+    if (!view || state.exceptionalIncluded[view]) {
+        return transactions;
+    }
+    return transactions.filter(transaction => !isExceptional(transaction));
+}
+
+/** Recurring entries used by a stats page. */
+export function visibleReccuringCosts(view) {
+    const costs = Array.isArray(state.reccuringCosts) ? state.reccuringCosts : [];
+    if (!view || state.exceptionalIncluded[view]) {
+        return costs;
+    }
+    return costs.filter(cost => Number(cost && cost.categoryId) !== CATEGORY_EXCEPTIONAL.id);
+}
+
+/* --------------------------------------------------------------------------
    API actions
    -------------------------------------------------------------------------- */
 
 function setCategories(list) {
     state.categories = Array.isArray(list) ? list : [];
+    if (!state.categories.some(category => Number(category.id) === CATEGORY_EXCEPTIONAL.id)) {
+        state.categories.push(CATEGORY_EXCEPTIONAL);
+    }
     state.categoryById = new Map(state.categories.map(category => [Number(category.id), category]));
     state.categoryById.set(CATEGORY_NONE.id, CATEGORY_NONE);
+    state.categoryById.set(CATEGORY_EXCEPTIONAL.id, CATEGORY_EXCEPTIONAL);
 }
 
 export async function refreshTransactions() {

@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Exceptional expanse toggle — shared by the pages that show statistics.
+   Checked means category 8888 is included; it is hidden by default.
+   ========================================================================== */
+
+.exceptional-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: -14px 0 14px;
+}
+
+.exceptional-toggle {
+    border-color: #E7CFC3;
+    color: var(--accent-ink);
+}
+
+.exceptional-toggle:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.exceptional-toggle:has(input:checked) {
+    border-color: rgba(185, 66, 44, 0.5);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+}
+
+.exceptional-toggle input {
+    accent-color: var(--accent-ink);
+}
+
+.spending-tools {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+    .exceptional-toolbar {
+        justify-content: flex-start;
+        margin: 0 0 14px;
+    }
+}

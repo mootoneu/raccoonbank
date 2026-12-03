@@ -4,7 +4,7 @@
    by the core and by every view module.
    ========================================================================== */
 
-import { state, CATEGORY_NONE, FALLBACK_COLOR, getCategory } from './state.js';
+import { state, CATEGORY_NONE, FALLBACK_COLOR, getCategory, visibleTransactions } from './state.js';
 import { CHART } from './chart-colors.js';
 
 export const EARNED_COLOR = CHART.earned;
@@ -20,7 +20,8 @@ export const DEFAULT_CATEGORY_COLOR = '#78909C';
 export const STORAGE_KEYS = Object.freeze({
     spendingFilters: 'raccoonbank.spending.filters',
     transactionFilters: 'raccoonbank.transactions.filters',
-    plannedSpendingDraft: 'raccoonbank.planned-spending.draft'
+    plannedSpendingDraft: 'raccoonbank.planned-spending.draft',
+    exceptionalExpanse: 'raccoonbank.exceptional-expanse'
 });
 
 /** The app is a single-user tool: one locale and one currency throughout. */
@@ -343,10 +344,11 @@ export function isReccuringGain(cost) {
     return toNumber(cost.amount) > 0;
 }
 
-export function reccuringSpent(title) {
+/** @param view optional stats page whose exceptional-expanse preference applies. */
+export function reccuringSpent(title, view) {
     const currentMonth = monthKey(new Date());
     const key = normalizeReccuringTitle(title).toLowerCase();
-    return state.transactions.reduce((total, transaction) => {
+    return visibleTransactions(view).reduce((total, transaction) => {
         if (!transaction.bankDate || !String(transaction.bankDate).startsWith(currentMonth)) {
             return total;
         }

@@ -79,6 +79,14 @@
             </div>
         </div>
 
+        <div class="exceptional-toolbar">
+            <label class="group-toggle exceptional-toggle" for="home-exceptional"
+                title="Include transactions in the Exceptional expanse category (id 8888) in these figures">
+                <input type="checkbox" id="home-exceptional">
+                <span>Exceptional expanses</span>
+            </label>
+        </div>
+
         <section class="stats" aria-label="Account summary">
             <article class="stat-card">
                 <div class="stat-icon" style="--icon-bg:#E3EFE9;--icon-ink:#17433C">
@@ -260,7 +268,10 @@
                 <p class="period-stat-value" id="spending-total">—</p>
                 <p class="period-stat-sub" id="spending-total-sub">—</p>
             </article>
-            <article class="period-stat">
+            <article class="period-stat is-interactive" id="spending-earned-stat" role="button"
+                tabindex="0" aria-controls="spending-detail"
+                aria-label="Show all earnings for this period"
+                title="Show all earnings for this period">
                 <p class="period-stat-label">Total earned</p>
                 <p class="period-stat-value" id="spending-earned">—</p>
                 <p class="period-stat-sub" id="spending-earned-sub">—</p>
@@ -343,6 +354,11 @@
                         stroke-linejoin="round"/></svg>
                     <span>Earnings line</span>
                 </button>
+                <label class="group-toggle exceptional-toggle" for="spending-exceptional"
+                    title="Include transactions in the Exceptional expanse category (id 8888) in these figures">
+                    <input type="checkbox" id="spending-exceptional">
+                    <span>Exceptional expanses</span>
+                </label>
                 <label class="group-toggle" for="spending-group-mode"
                     title="Aggregate spending by category group instead of individual category">
                     <input type="checkbox" id="spending-group-mode">
@@ -410,7 +426,7 @@
         <section id="spending-detail" class="card spending-detail" hidden aria-labelledby="detail-title" role="region">
             <div class="detail-head">
                 <div class="detail-heading">
-                    <p class="detail-eyebrow">Category detail <span id="detail-bucket"></span></p>
+                    <p class="detail-eyebrow"><span id="detail-eyebrow-label">Category detail</span> <span id="detail-bucket"></span></p>
                     <div class="detail-title-row">
                         <span class="detail-dot" id="detail-category-dot" aria-hidden="true"></span>
                         <h2 id="detail-title">—</h2>
@@ -586,6 +602,13 @@
                 </button>
                 <h1>Recurring costs</h1>
                 <p>Expected monthly costs, compared with the matching transactions saved for the current month.</p>
+            </div>
+            <div class="view-actions">
+                <label class="group-toggle exceptional-toggle" for="reccuring-exceptional"
+                    title="Include transactions in the Exceptional expanse category (id 8888) in these figures">
+                    <input type="checkbox" id="reccuring-exceptional">
+                    <span>Exceptional expanses</span>
+                </label>
             </div>
         </div>
 
@@ -963,6 +986,10 @@
                     <span class="field-label">Reference</span>
                     <input type="text" name="billId" id="tx-edit-bill" class="text-input"
                         maxlength="60" autocomplete="off">
+                </label>
+                <label class="field">
+                    <span class="field-label">Category</span>
+                    <select name="categoryId" id="tx-edit-category" class="text-input"></select>
                 </label>
                 <label class="field">
                     <span class="field-label">Amount</span>

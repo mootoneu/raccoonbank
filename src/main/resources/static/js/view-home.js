@@ -4,7 +4,8 @@ import { CHART } from './chart-colors.js';
    Dashboard totals, recent transactions, the donut chart and cash flow chart.
    ========================================================================== */
 
-import { state, getCategory, categoryKey, groupCategory } from './state.js';
+import { state, getCategory, categoryKey, groupCategory, visibleTransactions } from './state.js';
+import { bindExceptionalToggle } from './exceptional.js';
 import { formatLocaleDate, plural, categoryChip, compactMoney, esc, formatDate, money, monthKey, parseIsoDate,
     safeColor, signedMoney, toNumber, truncate } from './utils.js';
 import { amountCell, dateCell, titleCell, typeCell } from './transaction-cells.js';
@@ -24,7 +25,7 @@ function renderHome() {
 }
 
 function renderStats() {
-    const transactions = state.transactions;
+    const transactions = visibleTransactions('home');
     const balance = d3.sum(transactions, transaction => toNumber(transaction.amount));
 
     const now = new Date();
@@ -54,7 +55,7 @@ function renderStats() {
         plural(usedCategories.size, 'category in use', 'categories in use'));
 }
 function renderRecentTransactions() {
-    const transactions = state.transactions.slice(0, RECENT_TRANSACTION_LIMIT);
+    const transactions = visibleTransactions('home').slice(0, RECENT_TRANSACTION_LIMIT);
     const $body = $('#recent-body').empty();
     $('#recent-count').text(transactions.length);
 
@@ -94,7 +95,7 @@ function renderRecentTransactions() {
 function renderChart() {
     const grouped = state.chartGrouped;
     const currentYear = new Date().getFullYear();
-    const expenses = state.transactions.filter(transaction => {
+    const expenses = visibleTransactions('home').filter(transaction => {
         if (toNumber(transaction.amount) >= 0) {
             return false;
         }
@@ -240,7 +241,7 @@ function buildCashflowModel() {
     });
     const bucketByKey = new Map(buckets.map(bucket => [bucket.key, bucket]));
 
-    state.transactions.forEach(transaction => {
+    visibleTransactions('home').forEach(transaction => {
         const amount = toNumber(transaction.amount);
         const date = parseIsoDate(transaction.bankDate);
         if (!date || amount === 0) {
@@ -471,6 +472,8 @@ function cashflowTooltip(bucket) {
    -------------------------------------------------------------------------- */
 
 export function initHomeView() {
+    bindExceptionalToggle('home', '#home-exceptional', renderHome);
+
     $('#cashflow-range').on('click', '.segment-btn', function () {
         const months = Number(this.getAttribute('data-months'));
         if (!months || months === state.cashflowMonths) {

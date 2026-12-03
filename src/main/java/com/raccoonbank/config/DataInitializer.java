@@ -29,6 +29,7 @@ public class DataInitializer implements ApplicationRunner {
     private final LegacyCategoryGroupsMigrator legacyCategoryGroupsMigrator;
     private final PlannedSpendingMigrator plannedSpendingSpentMigrator;
     private final ReccuringCostsIdMigrator reccuringCostsIdMigrator;
+    private final ExceptionalCategoryMigrator exceptionalCategoryMigrator;
 
     public DataInitializer(
             RaccoonbankProperties properties,
@@ -37,7 +38,8 @@ public class DataInitializer implements ApplicationRunner {
             LegacyDefaultCategoriesMigrator legacyDefaultCategoriesMigrator,
             LegacyCategoryGroupsMigrator legacyCategoryGroupsMigrator,
             PlannedSpendingMigrator plannedSpendingSpentMigrator,
-            ReccuringCostsIdMigrator reccuringCostsIdMigrator) {
+            ReccuringCostsIdMigrator reccuringCostsIdMigrator,
+            ExceptionalCategoryMigrator exceptionalCategoryMigrator) {
         this.properties = properties;
         this.backupService = backupService;
         this.legacyMigrator = legacyMigrator;
@@ -45,6 +47,7 @@ public class DataInitializer implements ApplicationRunner {
         this.legacyCategoryGroupsMigrator = legacyCategoryGroupsMigrator;
         this.plannedSpendingSpentMigrator = plannedSpendingSpentMigrator;
         this.reccuringCostsIdMigrator = reccuringCostsIdMigrator;
+        this.exceptionalCategoryMigrator = exceptionalCategoryMigrator;
     }
 
     @Override
@@ -58,6 +61,7 @@ public class DataInitializer implements ApplicationRunner {
         legacyCategoryGroupsMigrator.migrate(directory);
         plannedSpendingSpentMigrator.migrate(directory);
         reccuringCostsIdMigrator.migrate(directory);
+        exceptionalCategoryMigrator.migrate(directory);
 
         for (String fileName : DataFiles.NAMES) {
             Path target = directory.resolve(fileName);

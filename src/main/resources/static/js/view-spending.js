@@ -5,11 +5,12 @@ import { CHART } from './chart-colors.js';
    transaction detail panel.
    ========================================================================== */
 
-import { state, categoryKey } from './state.js';
+import { state, categoryKey, visibleTransactions, visibleReccuringCosts } from './state.js';
+import { bindExceptionalToggle } from './exceptional.js';
 import {
     spendingCategoryKey, spendingEntryKey, spendingDisplayCategory, spendingBucketLabel,
-    isSpendingSelected, selectSpendingSegment, renderSpendingDetail, moveDetailPeriod,
-    closeSpendingDetail
+    isSpendingSelected, selectSpendingSegment, selectSpendingEarnings, renderSpendingDetail,
+    moveDetailPeriod, closeSpendingDetail
 } from './spending-detail.js';
 import { openTransactionModal } from './transaction-editor.js';
 import { formatLocaleDate, plural, EARNED_COLOR, OVERSPEND_COLOR, STORAGE_KEYS, categoryPalette, compactMoney,
@@ -34,7 +35,7 @@ function ensureSpendingAnchors() {
 }
 
 function spendingSource() {
-    return state.transactions
+    return visibleTransactions('spending')
         .map(transaction => {
             const amount = toNumber(transaction.amount);
             const date = parseIsoDate(transaction.bankDate);
@@ -47,7 +48,7 @@ function spendingSource() {
 }
 
 function earningSource() {
-    return state.transactions
+    return visibleTransactions('spending')
         .map(transaction => {
             const amount = toNumber(transaction.amount);
             const date = parseIsoDate(transaction.bankDate);
@@ -311,11 +312,10 @@ function buildSpendingModel() {
         categoryTotals.set(categoryKey, (categoryTotals.get(categoryKey) || 0) + entry.amount);
     });
 
+    const rangeEarnings = earnings.filter(entry =>
+        entry.date >= start && entry.date < end);
     let earned = 0;
-    earnings.forEach(entry => {
-        if (entry.date < start || entry.date >= end) {
-            return;
-        }
+    rangeEarnings.forEach(entry => {
         const bucket = bucketByKey.get(spendingBucketKey(range, entry.date));
         if (bucket) {
             bucket.earned += entry.amount;
@@ -332,7 +332,7 @@ function buildSpendingModel() {
         const paidTitles = new Set(
             source.filter(entry => entry.date >= start && entry.date < end)
                 .map(entry => normalizeReccuringTitle(entry.transaction.title).toLowerCase()));
-        state.reccuringCosts.forEach(cost => {
+        visibleReccuringCosts('spending').forEach(cost => {
             const rawAmount = toNumber(cost.amount);
             // Spending is measured from outgoing (negative) amounts, like transactions.
             if (!(rawAmount < 0)) {
@@ -387,6 +387,7 @@ function buildSpendingModel() {
         recurringCategories: recurringCategories,
         recurringTotal: recurringTotal,
         rangeSource: rangeSource,
+        earnings: rangeEarnings,
         total: d3.sum(rangeSource, entry => entry.amount),
         earned: earned,
         count: rangeSource.length,
@@ -442,11 +443,11 @@ function renderSpending() {
 
 function renderSpendingStats(model) {
     const average = model.buckets.length ? model.total / model.buckets.length : 0;
-    const recurringCostEntries = state.reccuringCosts.filter(isReccuringCost);
+    const recurringCostEntries = visibleReccuringCosts('spending').filter(isReccuringCost);
     const recurringExpected = d3.sum(recurringCostEntries, cost => toNumber(cost.amount));
-    const recurringSpent = d3.sum(recurringCostEntries, cost => reccuringSpent(cost.title));
+    const recurringSpent = d3.sum(recurringCostEntries, cost => reccuringSpent(cost.title, 'spending'));
     const remainingRecurring = recurringExpected - recurringSpent;
-    const totalGains =  d3.sum(state.reccuringCosts.filter(isReccuringGain), cost => toNumber(cost.amount));
+    const totalGains =  d3.sum(visibleReccuringCosts('spending').filter(isReccuringGain), cost => toNumber(cost.amount));
     const toSpend =  totalGains - model.total + remainingRecurring;
     const monthLabel = formatLocaleDate(new Date(), { month: 'long', year: 'numeric' });
     const spentPlanned = state.plannedSpending.filter(item => item.isSpent === true);
@@ -456,6 +457,8 @@ function renderSpendingStats(model) {
     $('#spending-total-sub').text(model.rangeTag);
     $('#spending-earned').text(money.format(model.earned));
     $('#spending-earned-sub').text('Net ' + signedMoney(model.earned - model.total));
+    $('#spending-earned-stat').attr('aria-label',
+        'Show all earnings for this period, total ' + money.format(model.earned));
     $('#spending-count').text(model.count);
     $('#spending-count-sub').text(
         model.count
@@ -1003,6 +1006,10 @@ function restoreSpendingFilters() {
    -------------------------------------------------------------------------- */
 
 export function initSpendingView() {
+    bindExceptionalToggle('spending', '#spending-exceptional', () => {
+        closeSpendingDetail();
+        renderSpending();
+    });
 
     $('#spending-range').on('click', '.segment-btn', function () {
         const range = this.getAttribute('data-range');
@@ -1027,6 +1034,15 @@ export function initSpendingView() {
         state.spendingEarningsHidden = !state.spendingEarningsHidden;
         renderSpending();
     });
+
+    $('#spending-earned-stat')
+        .on('click', selectSpendingEarnings)
+        .on('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                selectSpendingEarnings();
+            }
+        });
 
     $('#spending-filter-btn').on('click', function (event) {
         event.stopPropagation();

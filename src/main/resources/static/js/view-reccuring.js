@@ -3,7 +3,8 @@
    Expected costs for the current month and their matching transactions.
    ========================================================================== */
 
-import { state, CATEGORY_NONE, getCategory, refreshReccuring } from './state.js';
+import { state, CATEGORY_NONE, getCategory, refreshReccuring, visibleReccuringCosts } from './state.js';
+import { bindExceptionalToggle } from './exceptional.js';
 import { formatLocaleDate, plural, categoryChip, errorDetail, esc, isReccuringCost, keepSelection, money,
     normalizeReccuringTitle, reccuringSpent, toNumber, toast } from './utils.js';
 
@@ -17,7 +18,7 @@ function findReccuring(id) {
 
 function renderReccuring() {
     renderReccuringCategoryOptions();
-    const costs = state.reccuringCosts.slice().sort((a, b) =>
+    const costs = visibleReccuringCosts('reccuring').slice().sort((a, b) =>
         (Number(a.day) - Number(b.day))
         || String(a.title).localeCompare(String(b.title), 'en', { sensitivity: 'base' }));
 
@@ -30,7 +31,7 @@ function renderReccuring() {
 function renderReccuringRow(cost) {
     const title = String(cost.title || '');
     const expected = toNumber(cost.amount);
-    const spent = reccuringSpent(title);
+    const spent = reccuringSpent(title, 'reccuring');
     return '<tr' + (spent > expected ? ' class="is-spent-below-expected"' : '') + '>'
         + '<td class="date-cell">' + esc(cost.day) + '</td>'
         + '<td><div class="tx-title" title="' + esc(title) + '">' + esc(title) + '</div></td>'
@@ -55,7 +56,7 @@ function renderReccuringRow(cost) {
 function renderReccuringSummary(costs) {
     const costEntries = costs.filter(isReccuringCost);
     const expected = d3.sum(costEntries, cost => toNumber(cost.amount));
-    const spent = d3.sum(costEntries, cost => reccuringSpent(cost.title));
+    const spent = d3.sum(costEntries, cost => reccuringSpent(cost.title, 'reccuring'));
     const remaining = expected - spent;
     const monthLabel = formatLocaleDate(new Date(), { month: 'long', year: 'numeric' });
 
@@ -233,6 +234,8 @@ async function deleteReccuring(id) {
    -------------------------------------------------------------------------- */
 
 export function initReccuringView() {
+    bindExceptionalToggle('reccuring', '#reccuring-exceptional', renderReccuring);
+
     $('#reccuring-form').on('submit', submitReccuring);
     $('#reccuring-cancel').on('click', cancelReccuringEdit);
     $('#reccuring-form .text-input').on('input change', function () {

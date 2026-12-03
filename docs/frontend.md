@@ -16,12 +16,13 @@ are globals inside every module. Everything else is imported explicitly.
 | `utils.js` | Formatting, escaping, colors, dates, localStorage, toasts and small shared DOM/HTML helpers. | `money`, `esc`, `toNumber`, `categoryPalette`, `categoryChip`, `collapseSpaces`, `readStoredState`, `storeState`, `toast`, ... |
 | `view-home.js` | Overview dashboard: totals, recent transactions, donut chart and cash-flow chart. | `initHomeView`, `renderHome`, `renderCashflow` |
 | `view-spending.js` | Spending histogram, category/group filter, period navigation, legend and summary cards. | `initSpendingView`, `renderSpending`, `ensureSpendingAnchors`, `restoreSpendingFilters`, `resetSpendingState` |
-| `spending-detail.js` | Category/group key helpers, segment selection and the transaction detail panel shared with the histogram. | `spendingEntryKey`, `spendingDisplayCategory`, `selectSpendingSegment`, `renderSpendingDetail`, `closeSpendingDetail` |
+| `spending-detail.js` | Category/group key helpers, segment selection and the transaction detail panel shared with the histogram, including the period earnings list. | `spendingEntryKey`, `spendingDisplayCategory`, `selectSpendingSegment`, `selectSpendingEarnings`, `renderSpendingDetail`, `closeSpendingDetail` |
 | `transaction-editor.js` | The one transaction editor: the dialog with category, text fields, amount and optional split. | `initTransactionEditor`, `openTransactionModal` |
 | `view-planned.js` | The Planned section: cards, totals, editor modal, remembered draft and arithmetic amount field. | `initPlannedView`, `renderPlannedSpending`, `closePlannedModal` |
 | `expression.js` | Dependency-free arithmetic parser used by the Planned amount field. | `evaluateArithmeticExpression` |
 | `chart-colors.js` | Single source for literal colours used by the SVG charts. | `CHART` |
 | `transaction-cells.js` | Shared date/title/type/amount table cells used by the dashboard, transactions table and detail panel. | `dateCell`, `titleCell`, `typeCell`, `amountCell` |
+| `exceptional.js` | Per-page opt-in toggle for category 8888 (Exceptional expanse) on the three stats pages. | `restoreExceptionalFilters`, `bindExceptionalToggle` |
 | `view-transactions.js` | Transaction filters, sorting, selection and bulk category editing. Single-row edits open `transaction-editor.js`. | `initTransactionsView`, `renderTransactions`, `restoreTransactionFilters` |
 | `view-reccuring.js` | Recurring costs for the current month and their matching transactions. The file keeps the existing `reccuring` spelling used by the API and DOM ids. | `initReccuringView`, `renderReccuring` |
 | `view-admin.js` | Category creation, category id changes and category deletion. | `initAdminView`, `renderAdmin` |
@@ -46,10 +47,11 @@ state.js imports nothing
 - `view-*.js` import `state.js` and `utils.js`. They never import `app.js`. The transactions view
   also imports `renderReccuring` from the recurring view, because creating a recurring cost from
   a transaction refreshes that screen; this is the only view-to-view import.
-- `spending-detail.js`, `expression.js`, `chart-colors.js`, `transaction-editor.js` and
-  `transaction-cells.js` are plain helper modules, not views. Several views import them, but none
-  of the helpers imports a view, so the graph stays acyclic. Repeated icons live in one SVG sprite
-  in `index.html`; `utils.js` owns `plural()`, `balanceAmounts()` and `tooltipX()`.
+- `spending-detail.js`, `expression.js`, `chart-colors.js`, `transaction-editor.js`,
+  `transaction-cells.js` and `exceptional.js` are plain helper modules, not views. Several views
+  import them, but none of the helpers imports a view, so the graph stays acyclic. Repeated icons
+  live in one SVG sprite in `index.html`; `utils.js` owns `plural()`, `balanceAmounts()` and
+  `tooltipX()`.
 - `app.js` imports the state, the utilities and all view modules. It is the only module that knows
   both the spending view and the Planned view; plans are rendered when the spending screen opens.
 
@@ -90,6 +92,8 @@ the top of that view or helper module (`txView`, `plannedView`, `importView`, `a
 Derived values live in selectors:
 
 - `getCategory(categoryId)` resolves a category or the uncategorized fallback.
+- `isExceptional(transaction)`, `visibleTransactions(view)` and `visibleReccuringCosts(view)`
+  exclude category 8888 unless the given stats page opted in.
 - `categoryGroupId(categoryId)` returns the group a category belongs to.
 - `categoryKey(categoryId, grouped)` returns the category id, or its group id when `grouped`
   is true.
@@ -108,6 +112,7 @@ The Spending and Transactions views remember their filters in `localStorage`:
 | `raccoonbank.spending.filters` | range, month, year, selected category/group ids, grouping toggle |
 | `raccoonbank.transactions.filters` | category, category group, min/max amount, name, description and start/end bank dates |
 | `raccoonbank.planned-spending.draft` | last due date, title, amount, category and spent flag used in the Planned editor |
+| `raccoonbank.exceptional-expanse` | `home`, `spending` and `reccuring` flags for including category 8888 (all false by default) |
 
 Each view exports a restore function that the core calls once the ledger has loaded. Saves are
 guarded by `state.filtersRestored` so an early render cannot overwrite the stored values. Keep
@@ -117,8 +122,9 @@ the keys in `utils.js` (`STORAGE_KEYS`) when adding fields.
 
 `css/app.css` contains only ordered `@import` statements. The actual rules live in layer files
 in the same folder: `base.css` (tokens and reset), `header.css`, `buttons.css`, `home.css`,
-`stats.css`, `cards.css`, `cashflow.css`, `spending.css`, `import.css`, `toast.css`, `admin.css`,
-`transactions.css`, `reccuring.css`, `responsive.css` and `planned.css`. Keep the order in
+`stats.css`, `cards.css`, `cashflow.css`, `spending.css`, `exceptional.css`, `import.css`,
+`toast.css`, `admin.css`, `transactions.css`, `reccuring.css`, `responsive.css` and `planned.css`.
+Keep the order in
 `app.css`: later layers intentionally override earlier ones. `chart-colors.js` mirrors the
 palette tokens for SVG attributes, which cannot use CSS variables directly here.
 

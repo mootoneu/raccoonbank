@@ -8,7 +8,7 @@
 
 import { state } from './state.js';
 import {
-    balanceAmounts, errorDetail, formatDate, rememberModalFocus, restoreModalFocus,
+    balanceAmounts, categoryOptions, errorDetail, formatDate, rememberModalFocus, restoreModalFocus,
     toNumber, toast, trapModalFocus
 } from './utils.js';
 
@@ -55,6 +55,7 @@ export function openTransactionModal(id) {
         txEditField('edit', name).val(
             value === null || value === undefined ? '' : (name === 'amount' ? toNumber(value) : value));
     });
+    $('#tx-edit-category').html(categoryOptions(transaction.categoryId));
     resetSplitPart();
     $('#transaction-form .text-input').removeClass('is-invalid');
     $('#transaction-modal').prop('hidden', false);
@@ -146,7 +147,7 @@ async function saveTransactionModal() {
     }
 
     const payload = {
-        categoryId: Number(editor.transaction.categoryId) || 0,
+        categoryId: Number($('#tx-edit-category').val()) || 0,
         title: title,
         description: String(txEditField('edit', 'description').val() || '').trim(),
         billId: String(txEditField('edit', 'bill').val() || '').trim(),

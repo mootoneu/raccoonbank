@@ -306,6 +306,11 @@ group root, and `GroupName` repeats that root's name on every row: `400,Loisir` 
 `430,Ordinateur` both carry the group name `Loisir`. `Color` is a `#rrggbb` value. Category ids
 must be unique.
 
+Id `8888` is reserved for *Exceptional expanse*. It is added automatically to ledgers created
+before the category existed, and it cannot be renamed or deleted. Transactions and recurring costs
+using it are excluded from the Overview, Spending and Recurring figures by default; each of those
+pages has a toggle to include them again, remembered independently in the browser.
+
 ### `defaultcategories.csv`
 
 ```csv

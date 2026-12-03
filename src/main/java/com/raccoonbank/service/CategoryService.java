@@ -96,8 +96,9 @@ public class CategoryService {
         if (all.stream().noneMatch(category -> category.id() == oldId)) {
             throw new IllegalArgumentException("Unknown category (id " + oldId + ").");
         }
-        if (oldId == UNCATEGORIZED_ID) {
-            throw new IllegalArgumentException("The uncategorized id cannot be changed.");
+        if (oldId == UNCATEGORIZED_ID || oldId == Category.EXCEPTIONAL_EXPANSE_ID
+                || newId == Category.EXCEPTIONAL_EXPANSE_ID) {
+            throw new IllegalArgumentException("That reserved category id cannot be changed.");
         }
         if (newId <= 0) {
             throw new IllegalArgumentException("The new id must be a positive number.");
@@ -154,8 +155,8 @@ public class CategoryService {
         if (all.stream().noneMatch(category -> category.id() == id)) {
             throw new IllegalArgumentException("Unknown category (id " + id + ").");
         }
-        if (id == UNCATEGORIZED_ID) {
-            throw new IllegalArgumentException("The uncategorized category cannot be deleted.");
+        if (id == UNCATEGORIZED_ID || id == Category.EXCEPTIONAL_EXPANSE_ID) {
+            throw new IllegalArgumentException("That reserved category cannot be deleted.");
         }
         if (replacementId == id) {
             throw new IllegalArgumentException("Choose a different category to replace it with.");
